@@ -1,406 +1,1957 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Sketch Circuit</title>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FitQuest</title>
 <style>
-:root{--ink:#10151c;--pap:#f2efe6;--red:#ff3b30;--cy:#27e6ff;--or:#ffa51f}
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#9cd3f0;overscroll-behavior:none;touch-action:none;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.scr{position:fixed;inset:0;display:none;z-index:5}.scr.on{display:flex}
-.menu{flex-direction:column;align-items:center;justify-content:center;gap:2vmin;background:radial-gradient(circle at 50% 40%,#1d3350cc,#0a0f18ee);text-align:center;padding:4vmin}
-h1{font-size:9vmin;margin:0;letter-spacing:-.03em;font-style:italic;font-weight:900;text-shadow:0 .6vmin 0 var(--red)}
-p{margin:0;font-size:2.6vmin;max-width:70ch;line-height:1.4}
-.b{font-weight:800;font-size:3.6vmin;font-family:inherit;min-height:9vmin;min-width:26vmin;padding:0 4vmin;border:0;border-radius:2vmin;background:var(--pap);color:var(--ink);box-shadow:0 .8vmin 0 #8a8577;touch-action:manipulation}
-.b.p{background:var(--red);color:#fff;box-shadow:0 .8vmin 0 #9b1b14}.b.s{min-width:15vmin;min-height:8vmin;padding:0 2vmin;font-size:3.2vmin}.b:active{transform:translateY(.6vmin)}
-.row{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
-#dr{position:fixed;inset:0;display:none;z-index:4;background:linear-gradient(#e9e4d3,#d8d2bd);touch-action:none}
-#dui{position:fixed;inset:0;display:none;z-index:6;flex-direction:column;justify-content:space-between;align-items:center;padding:2vmin;pointer-events:none}
-#bs{display:flex;flex-direction:column;gap:1vmin;min-width:46vmin;margin-top:1.5vmin;padding:2vmin 4vmin;border-radius:2vmin;background:#0008;font-size:4.2vmin;font-weight:800}#bs:empty{display:none}#bs div{display:flex;justify-content:space-between;gap:6vmin}#bs b{color:var(--cy);font-family:ui-monospace,Menlo,monospace}#bs .bh{justify-content:center;font-size:3vmin;color:var(--or);letter-spacing:.1em}
-#dui>*{pointer-events:auto}#dui p{color:var(--ink);background:#fffc;padding:1.2vmin 2.4vmin;border-radius:2vmin;text-align:center}
-#dui #msg{color:#fff;background:var(--red);min-height:5vmin;visibility:hidden}#dui #msg.ok{background:#1a9e4a}
-#hud{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}
-#hud *{pointer-events:auto}
-#top{position:absolute;top:1.5vmin;left:2vmin;background:#0009;border-radius:2vmin;padding:.8vmin 2.4vmin;text-align:left;pointer-events:none!important}
-#tm{font:900 5.2vmin/1 ui-monospace,Menlo,monospace}#lp{font-size:2.8vmin;font-weight:800;margin-top:.5vmin}
-#spd{position:absolute;top:.6vmin;left:50%;transform:translateX(-50%);width:26vmin;height:26vmin;pointer-events:none!important;filter:drop-shadow(0 .6vmin 1vmin #0008)}#spd svg{width:100%;height:100%;display:block}
-#tr{position:absolute;top:1.5vmin;right:1.5vmin;display:flex;gap:1.5vmin}
-.ib{width:9vmin;height:9vmin;border-radius:50%;border:.5vmin solid #fff;background:#0009;color:#fff;font-size:3.6vmin;font-weight:800;touch-action:none}
-#wz{position:absolute;left:0;bottom:0;width:46vmin;height:52vmin;touch-action:none}
-#wh{position:absolute;left:50%;bottom:4vmin;width:30vmin;height:30vmin;margin-left:-15vmin;pointer-events:none!important}
-#wi{width:100%;height:100%}
-#wd{position:absolute;left:50%;top:50%;width:6vmin;height:6vmin;transform:translate(-50%,-50%);border-radius:50%;background:#27e6ff55;border:.5vmin solid #27e6ff;pointer-events:none!important;opacity:0}
-#fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .45s}
-#pd{position:absolute;right:3vmin;bottom:3vmin;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:1.5vmin;width:62vmin;align-items:end}
-.pb{height:20vmin;border-radius:3vmin;border:.6vmin solid #fff;font-weight:900;font-size:3.2vmin;font-family:inherit;color:#fff;touch-action:none;background:#0a7a3acc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5vmin;padding:0}
-.pb span{font-size:2.4vmin;letter-spacing:.08em;pointer-events:none}.ico{height:10vmin;width:auto;pointer-events:none}
-.pb.on{filter:brightness(1.6)}#br{background:#a01818cc}#rv{background:#2b3442cc}#gas{height:24vmin}
-#ni{grid-column:1/4;height:9vmin;position:relative;overflow:hidden;background:#142c52cc;border-color:var(--cy);flex-direction:row}
-#nf{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#ff7a00,#ffd23f);opacity:.9;transform-origin:left}
-#nl{position:relative}
-#cd{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-#cn{font-weight:900;font-size:28vmin;line-height:1;font-family:inherit;font-style:italic;text-shadow:0 1vmin 0 #000a}
-#lg{display:flex;gap:3vmin}#lg i{width:9vmin;height:9vmin;border-radius:50%;background:#2a0a0a;border:.7vmin solid #000}#lg i.r{background:#ff2a1a;box-shadow:0 0 4vmin #f00}#lg i.g{background:#27ff6a;box-shadow:0 0 4vmin #0f0}
-#dash{position:fixed;left:0;right:0;bottom:0;height:24vh;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(#232a33,#05070a);border-radius:50% 50% 0 0/22% 22% 0 0;border-top:.8vmin solid #3c4654;box-shadow:0 -1vmin 3vmin #0008}
-#res{background:linear-gradient(#0a0f1800 30%,#0a0f18ee);flex-direction:column;justify-content:flex-end;align-items:center;gap:2vmin;padding:3vmin}
-#rtabs{margin:1vmin 0}#rtab table{border-collapse:separate;border-spacing:0 1.2vmin;min-width:62vmin;font-size:4.4vmin;font-weight:800}#rtab th{font-size:2.8vmin;color:var(--or);letter-spacing:.08em;text-align:left;padding:0 3vmin}#rtab td{background:#0009;padding:1.4vmin 3vmin}#rtab td:first-child{border-radius:2vmin 0 0 2vmin;text-align:left}#rtab td:last-child{border-radius:0 2vmin 2vmin 0;text-align:right}#rtab td.t{color:var(--cy);font-family:ui-monospace,Menlo,monospace}#rtab td.no{color:#8a93a3}#rtab tr.cur td{background:#1d3350}
-#res h2{margin:0;font-size:7vmin;font-style:italic}#res .st{display:flex;gap:4vmin;font-size:3.4vmin;font-weight:800}
-@media (orientation:portrait){#pd{width:56vmin}#wz{width:40vmin}.ico{height:8.5vmin}#spd{width:30vmin;height:30vmin}}
-</style></head><body>
-<canvas id="c"></canvas><canvas id="dr"></canvas><div id="dash"></div>
-<div id="mn" class="scr menu on"><h1>SKETCH CIRCUIT</h1><p>Draw a loop with your finger, then race it. Two laps, boost pads, nitro.</p><div class="row"><button class="b p" id="play">Draw a track</button><button class="b" id="rcb">Lap times</button></div><p id="bs"></p></div>
-<div id="rec" class="scr menu"><h1 style="font-size:7vmin">LAP TIMES</h1><div id="rtab"></div><div class="row"><button class="b p" id="rbk">Main menu</button></div></div>
-<div id="dui"><p id="ins">Draw a closed loop with your finger. Sharp corners are fine, and parts of the track can run side by side, but don't cross your own line. The start line is where you start drawing, and you drive in the direction you draw.</p><p id="msg"></p><div style="display:flex;flex-direction:column;gap:2vmin;align-items:center"><div class="row" id="lps"><button class="b s" data-n="1">1 lap</button><button class="b s" data-n="2">2 laps</button><button class="b s" data-n="3">3 laps</button><button class="b s" data-n="4">4 laps</button><button class="b s" data-n="5">5 laps</button></div><div class="row"><button class="b" id="bk">Menu</button><button class="b" id="er">Erase</button><button class="b p" id="go">Start race</button></div></div></div>
-<div id="hud"><div id="top"><div id="tm">0:00.000</div><div id="lp">Lap 1/2</div></div><div id="spd"></div>
-<div id="tr"><button class="ib" id="vb">&#128243;</button><button class="ib" id="cam">&#128247;</button><button class="ib" id="pa">II</button></div>
-<div id="wz"><div id="wh"><svg id="wi" viewBox="-50 -50 100 100"><circle r="44" fill="#000a" stroke="#222" stroke-width="2"/><circle r="40" fill="none" stroke="#e8e8e8" stroke-width="8"/><path d="M-40 0H40M0 0V40" stroke="#e8e8e8" stroke-width="7"/><circle r="9" fill="#ff3b30"/><rect x="-3" y="-47" width="6" height="12" fill="#ff3b30"/></svg></div><i id="wd"></i></div>
-<div id="pd"><button class="pb" id="ni"><div id="nf"></div><span id="nl">NITRO</span></button><button class="pb" id="rv"><svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="4.5"/><text x="32" y="44" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" font-family="Trebuchet MS,system-ui,sans-serif">R</text></svg><span>REVERSE</span></button><button class="pb" id="br"><svg class="ico" viewBox="0 0 64 48"><rect x="6" y="6" width="52" height="36" rx="9" fill="#ffecec" stroke="#4d0909" stroke-width="2.5"/><g fill="#a01818"><circle cx="20" cy="17" r="3.2"/><circle cx="32" cy="17" r="3.2"/><circle cx="44" cy="17" r="3.2"/><circle cx="20" cy="31" r="3.2"/><circle cx="32" cy="31" r="3.2"/><circle cx="44" cy="31" r="3.2"/></g></svg><span>BRAKE</span></button><button class="pb" id="gas"><svg class="ico" viewBox="0 0 48 64"><path d="M14 4h20l4 42a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#eafff0" stroke="#06361a" stroke-width="2.5"/><g stroke="#0a7a3a" stroke-width="3.2" stroke-linecap="round"><path d="M16 14h16M15 22h18M15 30h18M15 38h18"/></g></svg><span>GAS</span></button></div></div>
-<div id="cd"><div id="lg"><i></i><i></i><i></i></div><div id="cn"></div></div>
-<div id="ps" class="scr menu"><h1>Paused</h1><div class="row"><button class="b p" id="rs">Resume</button><button class="b" id="rt">Restart</button><button class="b" id="pm">Menu</button></div></div>
-<div id="res" class="scr"><h2>1ST PLACE!</h2><div class="st" id="rst"></div><div class="row"><button class="b p" id="ra">Race again</button><button class="b" id="rn">New track</button><button class="b" id="rm">Menu</button></div></div>
-<div id="fl"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+:root{
+  --bg:#0a0a0a; --bg2:#111; --bg3:#1a1a1a; --bg4:#252525;
+  --g:#00e676; --g2:#00c853;
+  --red:#ff5252; --warn:#ffab40;
+  --text:#f5f5f5; --text2:#9e9e9e; --border:#2a2a2a;
+  --maxw:430px;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg); color:var(--text); font-family:-apple-system,'Segoe UI',Arial,sans-serif; height:100%;}
+body{display:flex; justify-content:center;}
+#root{width:100%; max-width:var(--maxw); min-height:100vh; background:var(--bg); position:relative; display:flex; flex-direction:column;}
+.hidden{display:none !important;}
+button{font-family:inherit; cursor:pointer; border:none; outline:none;}
+input,select{font-family:inherit; outline:none;}
+::-webkit-scrollbar{width:0;height:0;}
+
+/* ---------- AUTH ---------- */
+#authScreen{flex:1; display:flex; flex-direction:column; justify-content:center; padding:28px 22px; gap:14px;}
+#authScreen h1{font-size:34px; text-align:center; color:var(--g); letter-spacing:1px; margin-bottom:4px;}
+#authScreen .sub{text-align:center; color:var(--text2); font-size:13px; margin-bottom:18px;}
+.field{display:flex; flex-direction:column; gap:6px;}
+.field label{font-size:12px; color:var(--text2);}
+.field input, .field select{background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px 14px; color:var(--text); font-size:15px;}
+.field select{appearance:none;}
+.btn{border-radius:12px; padding:14px; font-size:16px; font-weight:700; text-align:center;}
+.btn-g{background:linear-gradient(135deg,var(--g),var(--g2)); color:#04140b;}
+.btn-outline{background:transparent; border:1px solid var(--border); color:var(--text);}
+.btn-red{background:var(--red); color:#fff;}
+.btn-sm{padding:8px 14px; font-size:13px; border-radius:8px;}
+#authToggle{text-align:center; color:var(--g); font-size:13px; margin-top:6px;}
+.row2{display:flex; gap:10px;}
+.row2>.field{flex:1;}
+#authMsg{color:var(--red); font-size:13px; text-align:center; min-height:16px;}
+
+/* ---------- APP SHELL ---------- */
+#app{flex:1; display:flex; flex-direction:column; min-height:100vh;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 10px; }
+.topbar .brand{font-size:20px; font-weight:800; color:var(--g);}
+.iconbtn{width:38px; height:38px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--text);}
+.page{flex:1; min-height:0; padding:6px 16px 90px; overflow-y:auto;}
+
+/* cards */
+.card{background:var(--bg3); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px;}
+.card h3{font-size:14px; color:var(--text2); margin-bottom:10px; font-weight:600;}
+.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.stat-box{background:var(--bg4); border-radius:12px; padding:12px; text-align:center;}
+.stat-box .v{font-size:22px; font-weight:800; color:var(--g);}
+.stat-box .l{font-size:11px; color:var(--text2); margin-top:2px;}
+.lb-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px;}
+.lb-row:last-child{border-bottom:none;}
+.lb-rank{width:22px; font-weight:800; color:var(--text2); text-align:center;}
+.lb-rank.top1{color:#ffd700;} .lb-rank.top2{color:#c0c0c0;} .lb-rank.top3{color:#cd7f32;}
+.lb-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.lb-val{color:var(--g); font-weight:700; font-size:13px;}
+.big-btn{display:block; width:100%; background:linear-gradient(135deg,var(--g),var(--g2)); color:#04140b; font-weight:800; font-size:17px; padding:16px; border-radius:16px; text-align:center; margin:14px 0;}
+.tag{display:inline-block; background:var(--bg4); color:var(--warn); font-size:11px; padding:3px 9px; border-radius:20px;}
+
+/* the leaderboard and workout pages get their own tighter spacing so each
+   fits on one screen without scrolling */
+#tabBoard .topbar{padding:8px 16px 4px;}
+#tabBoard.page{padding-top:2px;}
+#tabBoard .card{padding:10px 12px; margin-bottom:8px;}
+#tabBoard .card h3{margin-bottom:6px;}
+#tabBoard .lb-row{padding:5px 0; font-size:12px; gap:8px;}
+#tabWorkout .topbar{padding:8px 16px 2px;}
+#tabWorkout.page{padding-top:2px;}
+#tabWorkout #btnStopWorkout{padding:10px; margin-top:2px;}
+
+/* bottom nav */
+#bottomNav{position:fixed; z-index:20; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:var(--maxw); display:flex; background:var(--bg2); border-top:1px solid var(--border); padding:8px 4px calc(8px + env(safe-area-inset-bottom));}
+.navbtn{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:var(--text2); font-size:10px; padding:4px 0;}
+.navbtn .ic{font-size:20px;}
+.navbtn.active{color:var(--g);}
+
+/* workout */
+.canvas-wrap{display:flex; gap:4px; margin-bottom:4px;}
+.canvas-wrap.stacked{flex-direction:column;}
+.canvas-box{flex:1; position:relative; background:#000; border-radius:14px; overflow:hidden; aspect-ratio:3/4; border:2px solid var(--border);}
+.canvas-box.wide{aspect-ratio:2/1;}
+.canvas-box.demo{border-color:var(--g);}
+.canvas-box.live{border-color:var(--warn);}
+.canvas-box canvas, .canvas-box video{width:100%; height:100%; position:absolute; inset:0;}
+.canvas-box video{object-fit:contain;}
+.ex-howto{background:var(--bg4); border-radius:10px; padding:6px 8px; font-size:11px; line-height:1.25; margin:4px 0; color:var(--text2);}
+.ex-howto b{color:var(--text);}
+.canvas-label{position:absolute; top:6px; right:6px; background:rgba(0,0,0,.6); font-size:10px; padding:2px 8px; border-radius:8px; z-index:5;}
+#workoutMsg{background:var(--bg4); border-radius:10px; padding:6px; font-size:12px; text-align:center; color:var(--warn); min-height:0; margin-bottom:4px;}
+#workoutMsg:empty{padding:0; margin-bottom:0;}
+.rep-display{text-align:center; margin:2px 0;}
+.rep-display .num{font-size:32px; font-weight:900; color:var(--g); line-height:1;}
+.rep-display .of{font-size:11px; color:var(--text2);}
+.set-dots{display:flex; justify-content:center; gap:6px; margin:3px 0;}
+.set-dot{width:9px; height:9px; border-radius:50%; background:var(--bg4);}
+.set-dot.done{background:var(--g);}
+.set-dot.cur{background:var(--warn);}
+.ex-name{text-align:center; font-size:16px; font-weight:800; margin-top:2px;}
+.ex-list{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:10px 0;}
+.ex-chip{background:var(--bg4); padding:5px 10px; border-radius:20px; font-size:11px; color:var(--text2);}
+.ex-chip.cur{background:var(--g); color:#04140b; font-weight:700;}
+
+/* leaderboard */
+.board-layout{display:flex; gap:10px; align-items:flex-start;}
+.sidebar-tabs{display:flex; flex-direction:column; gap:5px; flex-shrink:0; width:62px; position:sticky; top:2px;}
+.sbtab{width:100%; background:var(--bg3); border:1px solid var(--border); padding:7px 3px; border-radius:12px; font-size:10px; color:var(--text2); text-align:center; line-height:1.2;}
+.sbtab.active{background:var(--g); color:#04140b; border-color:var(--g); font-weight:700;}
+#sbContent{flex:1; min-width:0;}
+
+/* stage path */
+.stage-progress-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+.stage-path-wrap{position:relative; width:100%;}
+.stage-row-bar{position:absolute; height:5px; border-radius:3px; background:var(--border);}
+.stage-row-bar.done{background:var(--g);}
+.stage-connector{position:absolute; width:5px; border-radius:3px; background:var(--border); transform:translateX(-50%);}
+.stage-connector.done{background:var(--g);}
+.stage-node{position:absolute; width:44px; height:44px; border-radius:50%; background:var(--bg4); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:var(--text2); transform:translate(-50%,50%); cursor:pointer; z-index:1;}
+.stage-node.passed{background:var(--g); border-color:var(--g2); color:#04140b;}
+.stage-node.cur{background:var(--warn); border-color:var(--warn); color:#04140b; box-shadow:0 0 0 5px rgba(255,171,64,.22);}
+.stage-node.near{background:var(--bg4); border-color:var(--warn); color:var(--warn);}
+.stage-node.far{opacity:.5;}
+
+/* stage modal */
+#stageModal .exrow{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;}
+#stageModal .exrow:last-child{border-bottom:none;}
+
+/* profile */
+.avatar-big{width:76px; height:76px; border-radius:50%; background:var(--bg4); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 10px;}
+.achv-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+.achv{background:var(--bg4); border-radius:12px; padding:10px 4px; text-align:center; font-size:20px; opacity:.3;}
+.achv.on{opacity:1;}
+.achv .an{font-size:9px; color:var(--text2); display:block; margin-top:3px;}
+
+/* group */
+.grp-card{display:flex; align-items:center; gap:12px;}
+.grp-emoji{font-size:30px;}
+.grp-code{background:var(--bg4); padding:4px 10px; border-radius:8px; font-size:12px; letter-spacing:2px; color:var(--g); font-weight:800;}
+
+/* modal */
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:flex-end; justify-content:center; z-index:100;}
+.modal-inner{width:100%; max-width:var(--maxw); background:var(--bg2); border-radius:20px 20px 0 0; padding:20px; max-height:85vh; overflow-y:auto;}
+.modal-inner h2{font-size:18px; margin-bottom:14px;}
+.modal-close{position:absolute; left:16px; top:16px;}
+.admin-row{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;}
+.admin-row input{background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:6px 8px; color:var(--text); font-size:13px; width:100%;}
+.flag{font-size:16px;}
+
+/* landscape: use the full width, camera box matches video aspect */
+@media (orientation:landscape) and (max-height:620px){
+  :root{--maxw:100%;}
+  #root{max-width:100%;}
+  #bottomNav{max-width:100%;}
+  .canvas-wrap, .canvas-wrap.stacked{flex-direction:row; align-items:flex-start; justify-content:center;}
+  .canvas-box, .canvas-box.wide{aspect-ratio:4/3; flex:0 1 auto; width:auto; height:calc(100vh - 150px); max-height:calc(100vh - 150px); max-width:48%;}
+  .canvas-box.live{flex:1 1 auto; max-width:none;}
+  .ex-howto{display:none;}
+  body.situp-active .canvas-box, body.situp-active .canvas-box.wide{height:max(70px,calc(100vh - 285px));max-height:max(70px,calc(100vh - 285px));}
+  body.situp-active #situpControls{margin:2px 0!important;}
+  body.situp-active #workoutMsg{margin:2px 0;font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <h1>FitQuest 💪</h1>
+    <div class="sub" data-t="sub">1000 שלבים. אימון אמיתי. AI שרואה אותך.</div>
+    <div id="authMsg"></div>
+    <div class="field">
+      <label data-t="username">שם משתמש</label>
+      <input id="authUser" type="text" autocomplete="username">
+    </div>
+    <div class="field">
+      <label data-t="password">סיסמה</label>
+      <input id="authPass" type="password" autocomplete="current-password">
+    </div>
+    <div class="row2 hidden" id="regExtra">
+      <div class="field">
+        <label data-t="country">מדינה</label>
+        <select id="authCountry"></select>
+      </div>
+      <div class="field">
+        <label data-t="language">שפה</label>
+        <select id="authLang"></select>
+      </div>
+    </div>
+    <button class="btn btn-g" id="authSubmit" data-t="loginBtn">התחבר</button>
+    <div id="authToggle" data-t="toRegister">אין לך חשבון? הרשם עכשיו</div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+
+    <!-- HOME -->
+    <div class="page" id="tabHome">
+      <div class="topbar">
+        <div class="brand">FitQuest</div>
+        <button class="iconbtn" id="btnSettingsHome">⚙</button>
+      </div>
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat-box"><div class="v" id="hStage">1</div><div class="l" data-t="stage">שלב נוכחי</div></div>
+          <div class="stat-box"><div class="v" id="hReps">0</div><div class="l" data-t="totalReps">סה"כ חזרות</div></div>
+          <div class="stat-box"><div class="v" id="hStreak">0</div><div class="l" data-t="streak">רצף ימים</div></div>
+          <div class="stat-box"><div class="v" id="hXp">0</div><div class="l">XP</div></div>
+        </div>
+      </div>
+      <button class="big-btn" id="btnStartWorkout" data-t="start_workout">🔥 התחל אימון</button>
+      <div class="card">
+        <h3 data-t="world">🌍 עולמי — טופ 5</h3>
+        <div id="homeLB"></div>
+      </div>
+    </div>
+
+    <!-- WORKOUT -->
+    <div class="page hidden" id="tabWorkout">
+      <div class="topbar"><div class="brand" data-t="navWorkout">אימון</div><div></div></div>
+      <div id="wIdle">
+        <div class="card">
+          <h3><span data-t="todayWorkout">האימון של שלב</span> <span id="wStageNum">1</span></h3>
+          <div class="ex-list" id="wExList"></div>
+        </div>
+        <div class="card hidden" id="adminStagePicker">
+          <h3>בחר שלב (מנהל)</h3>
+          <input type="range" id="adminStageRange" min="1" max="1000" value="1" style="width:100%">
+          <div style="text-align:center; margin-top:6px;" id="adminStageVal">1</div>
+        </div>
+        <button class="big-btn" id="btnBeginSet">▶️ התחל</button>
+      </div>
+      <div id="wActive" class="hidden">
+        <div class="ex-name" id="curExName">-</div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-box demo">
+            <span class="canvas-label" data-t="demo">דוגמא</span>
+            <canvas id="demoCanvas" width="240" height="320"></canvas>
+          </div>
+          <div class="canvas-box live">
+            <span class="canvas-label" data-t="you">את/ה</span>
+            <video id="camVideo" autoplay playsinline muted></video>
+            <canvas id="liveCanvas" width="240" height="320"></canvas>
+          </div>
+        </div>
+        <div style="font-size:10px; color:var(--text2); text-align:center; margin:2px 0 4px; line-height:1.25;">💡 הניחו את הטלפון נשען (אפשר גם לרוחב) כך שרואים את כל הגוף</div>
+        <div class="ex-howto" id="exHowto"></div>
+        <div id="workoutMsg"></div>
+        <div class="rep-display">
+          <div class="num" id="repNum">0</div>
+          <div class="of">/ <span id="repTarget">10</span> <span data-t="reps">חזרות</span></div>
+        </div>
+        <div class="set-dots" id="setDots"></div>
+        <button class="btn btn-outline" style="width:100%" id="btnStopWorkout" data-t="stop">עצור אימון</button>
+      </div>
+      <div id="wDone" class="hidden card" style="text-align:center;">
+        <div style="font-size:40px;">🏆</div>
+        <h3 data-t="stageComplete" style="font-size:18px; color:var(--g);">שלב הושלם!</h3>
+        <button class="big-btn" id="btnBackHome" data-t="great">מעולה</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="page hidden" id="tabBoard">
+      <div class="topbar"><div class="brand" data-t="navBoard">דירוג</div><div></div></div>
+      <div class="board-layout">
+        <div class="sidebar-tabs" id="sbTabs"></div>
+        <div id="sbContent"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page hidden" id="tabProfile">
+      <div class="topbar"><div class="brand" data-t="navProfile">פרופיל</div><button class="iconbtn" id="btnSettingsProfile">⚙</button></div>
+      <div class="avatar-big" id="pAvatar">🙂</div>
+      <div style="text-align:center; font-weight:800; font-size:18px;" id="pName">-</div>
+      <div style="text-align:center; color:var(--text2); font-size:13px; margin-bottom:14px;"><span id="pFlag"></span> <span id="pCountry"></span></div>
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat-box"><div class="v" id="pStage">1</div><div class="l" data-t="stage">שלב</div></div>
+          <div class="stat-box"><div class="v" id="pReps">0</div><div class="l" data-t="totalReps">סה"כ חזרות</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-t="achievements">🏅 הישגים</h3>
+        <div class="achv-grid" id="achvGrid"></div>
+      </div>
+      <button class="btn btn-g" style="width:100%; margin-bottom:10px;" id="btnShareWA" data-t="share_whatsapp">📱 שתף בוואצאפ</button>
+      <button class="btn btn-red" style="width:100%;" id="btnLogout" data-t="logout">התנתק</button>
+    </div>
+
+    <!-- GROUP -->
+    <div class="page hidden" id="tabGroup">
+      <div class="topbar"><div class="brand" data-t="navGroup">קבוצה</div><div></div></div>
+      <div id="grpNone">
+        <div class="card">
+          <h3 data-t="create_group">➕ צור קבוצה</h3>
+          <div class="row2">
+            <div class="field" style="flex:2"><input id="grpNameIn" placeholder="שם הקבוצה"></div>
+            <div class="field" style="flex:1"><select id="grpEmojiIn"></select></div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label data-t="groupCodeLabel">קוד הצטרפות (אפשר לשנות)</label>
+            <input id="grpCodeCreateIn" style="text-transform:uppercase" maxlength="10">
+          </div>
+          <button class="btn btn-g" style="width:100%; margin-top:10px;" id="btnCreateGrp" data-t="create">צור</button>
+        </div>
+        <div class="card">
+          <h3 data-t="join_group">🔑 הצטרף לקבוצה</h3>
+          <div class="row2">
+            <div class="field" style="flex:2"><input id="grpCodeIn" placeholder="קוד 6 תווים" style="text-transform:uppercase"></div>
+            <div class="field" style="flex:1"><button class="btn btn-outline" style="width:100%; height:100%;" id="btnJoinGrp" data-t="join">הצטרף</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="grpHas" class="hidden">
+        <div class="card grp-card">
+          <div class="grp-emoji" id="gEmoji">🏋️</div>
+          <div style="flex:1;">
+            <div style="font-weight:800;" id="gName">-</div>
+            <div class="grp-code" id="gCode">-</div>
+          </div>
+        </div>
+        <button class="btn btn-g" style="width:100%; margin-bottom:10px;" id="btnShareGrp" data-t="share_whatsapp">📱 שתף קוד בוואצאפ</button>
+        <div class="card">
+          <h3 data-t="members">👥 חברים</h3>
+          <div id="gMembers"></div>
+        </div>
+        <button class="btn btn-outline" style="width:100%;" id="btnLeaveGrp" data-t="leave_group">עזוב קבוצה</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottomNav">
+      <button class="navbtn active" data-tab="tabHome"><span class="ic">🏠</span><span data-t="navHome">בית</span></button>
+      <button class="navbtn" data-tab="tabWorkout"><span class="ic">🏋️</span><span data-t="navWorkout">אימון</span></button>
+      <button class="navbtn" data-tab="tabBoard"><span class="ic">🏆</span><span data-t="navBoard">דירוג</span></button>
+      <button class="navbtn" data-tab="tabProfile"><span class="ic">🧑</span><span data-t="navProfile">פרופיל</span></button>
+      <button class="navbtn" data-tab="tabGroup"><span class="ic">🧑‍🤝‍🧑</span><span data-t="navGroup">קבוצה</span></button>
+    </nav>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal hidden" id="settingsModal">
+    <div class="modal-inner" style="position:relative;">
+      <button class="iconbtn modal-close" id="btnCloseSettings">✕</button>
+      <h2 data-t="settings">הגדרות</h2>
+      <div class="field" style="margin-bottom:12px;">
+        <label data-t="language">שפה</label>
+        <select id="setLang"></select>
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label data-t="country">מדינה</label>
+        <select id="setCountry"></select>
+      </div>
+      <button class="btn btn-outline" style="width:100%; margin-bottom:10px;" id="btnOpenAdmin" data-t="admin">🛠 פאנל ניהול</button>
+      <button class="btn btn-red" style="width:100%;" id="btnLogout2" data-t="logout">התנתק</button>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div class="modal hidden" id="adminModal">
+    <div class="modal-inner" style="position:relative;">
+      <button class="iconbtn modal-close" id="btnCloseAdmin">✕</button>
+      <h2 data-t="admin">🛠 פאנל ניהול</h2>
+      <input id="adminSearch" placeholder="חיפוש..." style="width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); margin-bottom:12px;">
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <!-- STAGE DETAIL MODAL -->
+  <div class="modal hidden" id="stageModal">
+    <div class="modal-inner" style="position:relative;">
+      <button class="iconbtn modal-close" id="btnCloseStage">✕</button>
+      <h2 id="stageModalTitle">שלב</h2>
+      <div id="stageModalBody"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 <script>
-const $=id=>document.getElementById(id),T=THREE,W=14;let N=400,LAPS=2;
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-LAPS=Math.min(5,Math.max(1,+store.get('sc_laps')||2));
-let vibOn=store.get('sc_vib')!=='0',nextBuzz=0;
-function buzz(ms){if(vibOn&&navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}}}
-function buzzDrift(v){const n=performance.now();if(n>nextBuzz){const d=Math.min(120,35+v*7);buzz(d);nextBuzz=n+d+20}}
-let state='menu',track=null,mode=0,camT=0,pts=[],drawing=false;
-// ---------- renderer / scene
-const rd=new T.WebGLRenderer({canvas:$('c'),antialias:devicePixelRatio<1.25,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio,1.5);rd.setPixelRatio(PR);
-rd.shadowMap.enabled=true;
-const sc=new T.Scene();sc.background=new T.Color(0x8fd0f2);sc.fog=new T.Fog(0x8fd0f2,120,520);
-const cam=new T.PerspectiveCamera(62,1,1,900);
-sc.add(new T.HemisphereLight(0xffffff,0x4a6a3a,.75));
-const sun=new T.DirectionalLight(0xfff0d0,.9);sun.position.set(60,100,40);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sc.add(sun,sun.target);
-const gnd=new T.Mesh(new T.PlaneGeometry(14000,14000),new T.MeshLambertMaterial({color:0x5c9a47}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.1;gnd.receiveShadow=true;sc.add(gnd);
-let lw=0,lh=0;
-function resize(force){const w=innerWidth,h=innerHeight;if(!force&&w===lw&&h===lh)return;lw=w;lh=h;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const d=$('dr');if(d.width!==w||d.height!==h){d.width=w;d.height=h}drawPath()}
-addEventListener('resize',()=>resize());addEventListener('orientationchange',()=>setTimeout(()=>resize(),250));
-// ---------- car
-const car=new T.Group(),body=new T.Group();car.add(body);
-const M=(g,c,e)=>{const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c,emissive:e||0}));m.castShadow=true;return m};
-const bx=(w,h,l,c,x,y,z,e)=>{const m=M(new T.BoxGeometry(w,h,l),c,e);m.position.set(x,y,z);body.add(m);return m};
-bx(2,.6,4.2,0xe8261c,0,.55,0);bx(1.6,.55,2,0x1a2230,0,1.1,-.3);bx(1.7,.1,.8,0xe8261c,0,.88,1.5);bx(2.1,.1,.6,0x111111,0,1.25,-1.95);
-bx(.3,.4,.1,0x111,.7,1.05,-1.95);bx(.3,.4,.1,0x111,-.7,1.05,-1.95);
-bx(.5,.2,.1,0xffffcc,.7,.65,2.1,0xffff99);bx(.5,.2,.1,0xffffcc,-.7,.65,2.1,0xffff99);bx(.5,.2,.1,0xff0000,.7,.7,-2.1,0x880000);bx(.5,.2,.1,0xff0000,-.7,.7,-2.1,0x880000);
-[[1,1.4],[-1,1.4],[1,-1.4],[-1,-1.4]].forEach(([x,z])=>{const w=M(wg,0x111111);w.rotation.z=Math.PI/2;w.position.set(x*1.05,.42,z);car.add(w)});
-const fl=[-.6,.6].map(x=>{const f=new T.Mesh(new T.ConeGeometry(.28,2.4,7),new T.MeshBasicMaterial({color:0xff9a1a,transparent:true,opacity:.9}));f.rotation.x=-Math.PI/2;f.position.set(x,.5,-3.2);f.visible=false;car.add(f);return f});
-const drv=new T.Group();drv.add(M(new T.CylinderGeometry(.3,.35,.9,8),0x2b6cff).translateY(.55),M(new T.SphereGeometry(.28,10,8),0xf1c27d).translateY(1.2));
-const arms=[-1,1].map(s=>{const a=M(new T.BoxGeometry(.15,.7,.15),0x2b6cff);a.position.set(s*.45,.8,0);drv.add(a);return a});
-drv.visible=false;sc.add(drv);sc.add(car);car.visible=false;
-// ---------- podium
-let PZ=1300;const PX=0,pod=new T.Group();pod.position.set(PX,0,PZ);pod.visible=false;sc.add(pod);
-function mkTex(txt,col,w,h,fs){const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');g.fillStyle=col;g.font='900 '+fs+'px Trebuchet MS,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+fs*.06);return new T.CanvasTexture(k)}
-const podBlock=(x,w,h,d,c,txt)=>{const m=M(new T.BoxGeometry(w,h,d),c);m.position.set(x,h/2,0);m.receiveShadow=true;pod.add(m);const sz=Math.min(w,h)*.75,pl=new T.Mesh(new T.PlaneGeometry(sz,sz),new T.MeshBasicMaterial({map:mkTex(txt,'#3a2b00',256,256,200),transparent:true}));pl.position.set(x,h/2,d/2+.03);pod.add(pl)};
-podBlock(0,7,3.2,7,0xffc933,'1');podBlock(-6.5,6,2.2,6,0xc9d1d9,'2');podBlock(6.5,6,1.4,6,0xcd7f32,'3');
-const stage=M(new T.CylinderGeometry(19,19,.3,48),0x232b3b);stage.position.y=.05;stage.castShadow=false;stage.receiveShadow=true;pod.add(stage);
-const ringM=new T.Mesh(new T.TorusGeometry(19,.25,8,72),new T.MeshBasicMaterial({color:0x27e6ff}));ringM.rotation.x=Math.PI/2;ringM.position.y=.3;pod.add(ringM);
-const podLamps=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,m=new T.Mesh(new T.SphereGeometry(.45,8,6),new T.MeshBasicMaterial({color:0xffffff}));m.position.set(Math.cos(a)*19,.8,Math.sin(a)*19);pod.add(m);podLamps.push(m)}
-[-11,11].forEach(x=>{const m=M(new T.CylinderGeometry(.5,.6,13,10),0x394560);m.position.set(x,6.5,-7);pod.add(m)});
-{const bar=M(new T.BoxGeometry(23.6,2.4,.8),0x1b2233);bar.position.set(0,13,-7);pod.add(bar);
-const ban=new T.Mesh(new T.PlaneGeometry(21,2),new T.MeshBasicMaterial({map:mkTex('WINNER!','#ffd23f',1024,96,90),transparent:true}));ban.position.set(0,13,-6.58);pod.add(ban)}
-const podBeams=[-1,1].map(sd=>{const b=new T.Mesh(new T.ConeGeometry(4.5,32,20,1,true),new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.16,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));b.position.set(sd*4,16,-1);b.userData.s=sd;pod.add(b);return b});
-// ---------- particles
-const pool=[],sg=new T.SphereGeometry(1,6,5);
-for(let i=0;i<260;i++){const m=new T.Mesh(sg,new T.MeshBasicMaterial({transparent:true,depthWrite:false}));m.visible=false;sc.add(m);pool.push({m,v:new T.Vector3(),l:0,ml:1,s:1,g:0})}
-let pi=0;function spawn(p,vx,vy,vz,l,c,s,g){const q=pool[pi++%pool.length];q.g=g||0;q.m.position.copy(p);q.v.set(vx,vy,vz);q.l=q.ml=l;q.s=s;q.m.material.color.setHex(c);q.m.visible=true}
-const CN=700,cg=new T.BufferGeometry(),cp=new Float32Array(CN*3),cc=new Float32Array(CN*3),cv=[];
-cg.setAttribute('position',new T.BufferAttribute(cp,3));cg.setAttribute('color',new T.BufferAttribute(cc,3));
-const conf=new T.Points(cg,new T.PointsMaterial({size:.8,vertexColors:true}));conf.frustumCulled=false;conf.visible=false;sc.add(conf);
-let cOrg=[0,0,0],cRain=false,cGnd=.1,cT=0;
-function confInit(i,first){const R=Math.random;if(first){cp.set([cOrg[0],cOrg[1],cOrg[2]],i*3);cv[i]=new T.Vector3((R()-.5)*30,8+R()*18,(R()-.5)*30)}else{cp.set([cOrg[0]+(R()-.5)*44,cOrg[1]+16+R()*10,cOrg[2]+(R()-.5)*44],i*3);cv[i].set((R()-.5)*3,-R()*3,(R()-.5)*3)}}
-function burst(o,rain,gnd){cOrg=o;cRain=rain;cGnd=gnd;const col=new T.Color();for(let i=0;i<CN;i++){confInit(i,true);col.setHSL(Math.random(),1,.6);cc.set([col.r,col.g,col.b],i*3)}conf.visible=true;cg.attributes.color.needsUpdate=true}
-// ---------- skid marks
-const SK=900,skp=new Float32Array(SK*18),skg=new T.BufferGeometry();
-skg.setAttribute('position',new T.BufferAttribute(skp,3));skg.setDrawRange(0,0);
-const skm=new T.Mesh(skg,new T.MeshBasicMaterial({color:0x0c0c0c,transparent:true,opacity:.6,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));skm.frustumCulled=false;sc.add(skm);
-let skN=0;const skl=[null,null];
-function clearSkids(){skN=0;skg.setDrawRange(0,0);skl[0]=skl[1]=null}
-function wheelPos(s,h){if(h===undefined)h=G.h;const f=[Math.sin(h),Math.cos(h)],r=[-Math.cos(h),Math.sin(h)];return[G.x-f[0]*1.4+r[0]*s*1.05,G.z-f[1]*1.4+r[1]*s*1.05]}
-function skid(on,h){let add=false;
- [-1,1].forEach((s,w)=>{
-  if(!on){skl[w]=null;return}
-  const[x,z]=wheelPos(s,h),a=skl[w];
-  if(a){const dx=x-a[0],dz=z-a[1],l=Math.hypot(dx,dz);
-   if(l>6){skl[w]=[x,z];return}
-   if(l<.3)return;
-   const nx=-dz/l*.14,nz=dx/l*.14,i=(skN++%SK)*18,y=.12;
-   skp.set([a[0]+nx,y,a[1]+nz,a[0]-nx,y,a[1]-nz,x+nx,y,z+nz,a[0]-nx,y,a[1]-nz,x-nx,y,z-nz,x+nx,y,z+nz],i);add=true}
-  skl[w]=[x,z]});
- if(add){skg.attributes.position.needsUpdate=true;skg.setDrawRange(0,Math.min(skN,SK)*6)}}
-// ---------- audio
-let ac,eo,eg;function mute(){if(eg)eg.gain.value=0}
-function aud(){if(ac){if(ac.state=='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();eo=ac.createOscillator();eo.type='sawtooth';eg=ac.createGain();eg.gain.value=0;const f=ac.createBiquadFilter();f.frequency.value=700;eo.connect(f);f.connect(eg);eg.connect(ac.destination);eo.start()}catch(e){}}
-function beep(f,d,t,v,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.setValueAtTime(f,ac.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+d);g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
-// ---------- track drawing
-const dc=$('dr'),dx=dc.getContext('2d');
-function drawPath(){dx.clearRect(0,0,dc.width,dc.height);dx.lineCap=dx.lineJoin='round';dx.strokeStyle='#2a2f3a';dx.lineWidth=Math.max(14,Math.min(dc.width,dc.height)*.025);
-if(pts.length>1){dx.beginPath();pts.forEach((p,i)=>i?dx.lineTo(p[0],p[1]):dx.moveTo(p[0],p[1]));dx.stroke();dx.setLineDash([12,14]);dx.lineWidth=4;dx.strokeStyle='#d33';dx.beginPath();dx.moveTo(pts[pts.length-1][0],pts[pts.length-1][1]);dx.lineTo(pts[0][0],pts[0][1]);dx.stroke();dx.setLineDash([]);dx.fillStyle='#1a9e4a';dx.beginPath();dx.arc(pts[0][0],pts[0][1],14,0,7);dx.fill()}}
-let dpid=null;
-dc.addEventListener('pointerdown',e=>{if(dpid!==null)return;e.preventDefault();aud();try{dc.setPointerCapture(e.pointerId)}catch(_){}dpid=e.pointerId;pts=[[e.clientX,e.clientY]];drawing=true;$('msg').style.visibility='hidden';drawPath()});
-dc.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==dpid)return;const co=e.getCoalescedEvents?e.getCoalescedEvents():[];(co.length?co:[e]).forEach(ev=>{const l=pts[pts.length-1];if(Math.hypot(ev.clientX-l[0],ev.clientY-l[1])>3)pts.push([ev.clientX,ev.clientY])});drawPath()});
-function endDraw(e){if(e.pointerId!==dpid)return;const l=pts[pts.length-1];if(e.type=='pointerup'&&Math.hypot(e.clientX-l[0],e.clientY-l[1])>1)pts.push([e.clientX,e.clientY]);drawing=false;dpid=null;drawPath()}
-['pointerup','pointercancel','lostpointercapture'].forEach(n=>dc.addEventListener(n,endDraw));
-function err(t,ok){const m=$('msg');m.textContent=t;m.classList.toggle('ok',!!ok);m.style.visibility='visible'}
-function resample(p,n){const L=[0];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];L.push(L[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}const tot=L[p.length],o=[];let j=0;
-for(let k=0;k<n;k++){const t=k*tot/n;while(L[j+1]<t)j++;const a=p[j],b=p[(j+1)%p.length],u=(t-L[j])/((L[j+1]-L[j])||1);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}return o}
-function smooth(p,r){const n=p.length;return p.map((_,i)=>{let x=0,y=0;for(let k=-r;k<=r;k++){const q=p[(i+k+n)%n];x+=q[0];y+=q[1]}return[x/(2*r+1),y/(2*r+1)]})}
-function minR(p){let m=1e9;const n=p.length;for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];const u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];const an=Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]));m=Math.min(m,Math.hypot(...v)/(an||1e-4))}return m}
-const RMIN=22,DREQ=2*(W+2.3)+2.5,GMIN=50;
-function segX(a,b,c,d){const r0=b[0]-a[0],r1=b[1]-a[1],s0=d[0]-c[0],s1=d[1]-c[1],den=r0*s1-r1*s0;if(Math.abs(den)<1e-12)return null;const t=((c[0]-a[0])*s1-(c[1]-a[1])*s0)/den,u=((c[0]-a[0])*r1-(c[1]-a[1])*r0)/den;return(t>=0&&t<=1&&u>=0&&u<=1)?[a[0]+r0*t,a[1]+r1*t]:null}
-function trimLoops(p0){let p=p0.slice();const eps=Math.min(innerWidth,innerHeight)*.03,d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
- for(let guard=0;guard<10;guard++){const n=p.length;if(n<8)break;const cum=[0];for(let i=1;i<n;i++)cum[i]=cum[i-1]+d2(p[i],p[i-1]);const tot=cum[n-1];
-  // first crossing of the stroke over its own earlier line
-  let hit=null;for(let j=2;j<n-1&&!hit;j++)for(let i=0;i<j-1;i++){const x=segX(p[i],p[i+1],p[j],p[j+1]);if(x){hit=[i,j,x];break}}
-  // or the stroke coming back to its own start point
-  let jp=-1;{let best=1e9,run=false;for(let j=1;j<n;j++){const d=d2(p[j],p[0]);if(cum[j]>tot*.35&&d<eps){run=true;if(d<best){best=d;jp=j}}else if(run)break}}
-  if(jp>=0&&jp>=n-6)jp=-1;
-  if(jp>=0&&(!hit||jp<=hit[1]))return p.slice(0,jp+1);
-  if(!hit)break;
-  const[i,j,x]=hit,loopLen=cum[j]-cum[i+1]+d2(x,p[i+1])+d2(p[j],x);
-  if(loopLen<tot*.12){p=p.slice(0,i+1).concat([x],p.slice(j+1));continue}   // tiny curl: just remove it
-  return[x].concat(p.slice(i+1,j+1))}                                       // real loop closed: drop lead-in and tail
- return p}
-function selfCross(p){const n=p.length;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];for(let j=i+3;j<n;j++){if(i+n-j<=2)continue;if(segX(a,b,p[j],p[(j+1)%n]))return true}}return false}
-function perim(p){let L=0;const n=p.length;for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];L+=Math.hypot(b[0]-a[0],b[1]-a[1])}return L}
-function circR(a,b,c){const ab=Math.hypot(b[0]-a[0],b[1]-a[1]),bc=Math.hypot(c[0]-b[0],c[1]-b[1]),ca=Math.hypot(a[0]-c[0],a[1]-c[1]),ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));return ar<1e-9?1e9:ab*bc*ca/(2*ar)}
-function minCirc(p){const n=p.length;let m=1e9;for(let i=0;i<n;i++)m=Math.min(m,circR(p[(i+n-1)%n],p[i],p[(i+1)%n]));return m}
-// only the points that turn tighter than R get pulled toward their neighbours, so straights and wide curves stay exactly as drawn
-function relax(p,R,maxIt){const n=p.length;let a=p;for(let it=0;it<maxIt;it++){const flag=new Uint8Array(n);let bad=0;for(let i=0;i<n;i++)if(circR(a[(i+n-1)%n],a[i],a[(i+1)%n])<R){bad++;for(let k=-2;k<=2;k++)flag[(i+k+n)%n]=1}
- if(!bad)break;a=a.map((q,i)=>{if(!flag[i])return q;const u=a[(i+n-1)%n],v=a[(i+1)%n];return[q[0]*.3+(u[0]+v[0])*.35,q[1]*.3+(u[1]+v[1])*.35]})}return a}
-function fit(b,k){const q=b.map(a=>[a[0]*k,a[1]*k]);let n=Math.max(240,Math.min(1000,Math.round(perim(q)/5)));let p=resample(q,n);p=relax(p,RMIN,700);n=Math.max(240,Math.min(1000,Math.round(perim(p)/5)));p=resample(p,n);
- if(minCirc(p)<RMIN*.8)return{ok:0,why:'r'};
- const ds=perim(p)/n,gm=Math.ceil(GMIN/ds),d2=DREQ*DREQ;
- for(let i=0;i<n;i++){const a=p[i],jm=Math.min(n-1,i+n-gm);for(let j=i+gm;j<=jm;j++){const c=p[j],dx=a[0]-c[0],dz=a[1]-c[1];if(dx*dx+dz*dz<d2)return{ok:0,why:'d'}}}
- return{ok:1,p,n}}
-function build(){
- let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
- const mn=Math.min(innerWidth,innerHeight);
- if(pts.length<8||len<mn*1.2)return err('Track too short. Draw a longer loop that fills more of the screen.');
- let u=trimLoops(pts);if(u.length<8)return err('Track too short. Draw a longer loop that fills more of the screen.');u=u.filter((q,i)=>!i||Math.hypot(q[0]-u[i-1][0],q[1]-u[i-1][1])>.5);
- let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;u.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
- if(Math.max(x1-x0,y1-y0)<mn*.3||Math.min(x1-x0,y1-y0)<mn*.01)return err('Shape is too small or too flat. Draw a bigger loop.');
- const s0=1100/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,base=u.map(q=>[(q[0]-cx)*s0,(q[1]-cy)*s0]);
- const n0=Math.max(160,Math.min(900,Math.round(perim(base)/6)));let b=smooth(resample(base,n0),1);
- if(selfCross(b))return err('Track crosses itself. Redraw without crossing your own line (running side by side is fine).');
- let res=null,why='';
- for(let k=1;k<=3.6;k*=1.12){const r=fit(b,k);if(r.ok){res=r;break}why=r.why}
- if(!res)return err(why=='d'?'Two parts of the track are too close together. Draw them a little further apart.':'A turn is too sharp to drive. Round that corner a little.');
- mkTrack(res.p);start()}
-// ---------- track mesh
-let tg=new T.Group();sc.add(tg);
-function mkTrack(p){N=p.length;sc.remove(tg);tg.traverse(o=>{o.geometry&&o.geometry.dispose()});tg=new T.Group();clearSkids();
- const ds=perim(p)/N,padN=Math.max(2,Math.round(30/ds)),cum=[0],DP=4,DL=1.5;for(let i=0;i<N;i++){const a=p[i],b=p[(i+1)%N];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}let tx0=1e9,tx1=-1e9,tz0=1e9,tz1=-1e9;p.forEach(a=>{tx0=Math.min(tx0,a[0]);tx1=Math.max(tx1,a[0]);tz0=Math.min(tz0,a[1]);tz1=Math.max(tz1,a[1])});PZ=Math.max(1300,tz1+700);pod.position.z=PZ;
- const P=[],C=[],tan=[],V=(a,y)=>[a[0],y,a[1]],col=new T.Color();
- const q=(a,b,c,d,hex)=>{col.setHex(hex);[a,b,c,a,c,d].forEach(v=>{P.push(...v);C.push(col.r,col.g,col.b)})};
- const nm=[];for(let i=0;i<N;i++){const a=p[i],b=p[(i+1)%N];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);tan.push([(b[0]-a[0])/l,(b[1]-a[1])/l])}
- for(let i=0;i<N;i++){const t=tan[i],tp=tan[(i+N-1)%N];let n=[tp[0]+t[0],tp[1]+t[1]],l=Math.hypot(...n);nm.push([n[1]/l,-n[0]/l])}
- const at=(i,o,y)=>{const k=i%N,a=p[k],n=nm[k];return[a[0]+n[0]*o,y,a[1]+n[1]*o]};
- for(let i=0;i<N;i++){const j=i+1,sh=i%2?0x3b3f46:0x42464e;q(at(i,-W,.02),at(i,W,.02),at(j,W,.02),at(j,-W,.02),sh);
-  {const s0=cum[i],s1=cum[i+1],sl=s1-s0||1,CS=2;for(let k=Math.floor(s0/CS);k*CS<s1;k++){const a=Math.max(s0,k*CS),b=Math.min(s1,(k+1)*CS);if(b>a){const u0=(a-s0)/sl,u1=(b-s0)/sl,cr=k%2?0xff2a2a:0xffffff,f=(o,u,y)=>{const A=at(i,o,y),B=at(j,o,y);return[A[0]+(B[0]-A[0])*u,y,A[2]+(B[2]-A[2])*u]};q(f(W,u0,.05),f(W+1.4,u0,.05),f(W+1.4,u1,.05),f(W,u1,.05),cr);q(f(-W-1.4,u0,.05),f(-W,u0,.05),f(-W,u1,.05),f(-W-1.4,u1,.05),cr)}}}
-  {const wc=i%2?0xb4b4b4:0x9c9c9c;[1,-1].forEach(sg=>{const o1=sg*(W+1.4),o2=sg*(W+2.3);q(at(i,o1,1),at(i,o2,1),at(j,o2,1),at(j,o1,1),0xc8c8c8);q(at(i,o1,0),at(i,o1,1),at(j,o1,1),at(j,o1,0),wc);q(at(i,o2,0),at(i,o2,1),at(j,o2,1),at(j,o2,0),wc)})}
-  {const s0=cum[i],s1=cum[i+1],sl=s1-s0||1,f=(o,u)=>{const A=at(i,o,.07),B=at(j,o,.07);return[A[0]+(B[0]-A[0])*u,.07,A[2]+(B[2]-A[2])*u]};for(let k=Math.floor(s0/DP);k*DP<s1;k++){const a=Math.max(s0,k*DP),b=Math.min(s1,k*DP+DL);if(b>a){const u0=(a-s0)/sl,u1=(b-s0)/sl;q(f(-.25,u0),f(.25,u0),f(.25,u1),f(-.25,u1),0xffffff)}}}}
- for(let c=0;c<8;c++)for(let r=0;r<2;r++){const o0=-W+c*2*W/8,o1=o0+2*W/8,u=r*.5,v=u+.5,A=(o,u)=>{const a=at(0,o,.09),b=at(1,o,.09),f=Math.min(1,3/ds);return[a[0]+(b[0]-a[0])*u*f,.09,a[2]+(b[2]-a[2])*u*f]};q(A(o0,u),A(o1,u),A(o1,v),A(o0,v),(c+r)%2?0x111111:0xffffff)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();
- const road=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));road.receiveShadow=true;tg.add(road);
- // boost pads
- const bp=[],bz=[],ids=[.2,.42,.64,.86];ids.forEach(a=>{a=Math.round(a*N);bz.push(a);for(let i=a;i<a+padN;i++){const j=i+1,sh=i%2;const c=sh?0x27e6ff:0xff9a1a;const w=(x,y)=>at(i,x,y);const A=at(i,-W+1,.1),B=at(i,W-1,.1),C2=at(j,W-1,.1),D=at(j,-W+1,.1);[A,B,C2,A,C2,D].forEach(v=>bp.push(...v))}});
- const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(bp,3));
- const bm=new T.MeshBasicMaterial({color:0x27e6ff,transparent:true,opacity:.8,side:T.DoubleSide});const bmesh=new T.Mesh(bg,bm);tg.add(bmesh);
- // gantry
- const a0=at(0,0,0),pl=at(0,-W-2,0),pr=at(0,W+2,0),pm=(m,h)=>{const x=new T.Mesh(new T.BoxGeometry(1,h,1),new T.MeshLambertMaterial({color:0x222222}));x.position.set(m[0],h/2,m[2]);x.castShadow=true;tg.add(x)};pm(pl,8);pm(pr,8);
- const bar=new T.Mesh(new T.BoxGeometry(2*W+5,1.6,1),new T.MeshLambertMaterial({color:0xff3b30,emissive:0x550000}));bar.position.set(a0[0],8,a0[2]);bar.rotation.y=Math.atan2(tan[0][0],tan[0][1]);tg.add(bar);
- // trees
- const tr=new T.InstancedMesh(new T.ConeGeometry(3,9,6),new T.MeshLambertMaterial({color:0x2f7a3a}),240),d=new T.Object3D();let k=0,tries=0;
- while(k<240&&tries++<5000){const x=tx0-300+Math.random()*(tx1-tx0+600),z=tz0-300+Math.random()*(tz1-tz0+600);if(p.every(a=>Math.hypot(a[0]-x,a[1]-z)>W+12)){d.position.set(x,4.5,z);d.scale.setScalar(.8+Math.random()*.8);d.updateMatrix();tr.setMatrixAt(k++,d.matrix)}}tr.count=k;tg.add(tr);
- sc.add(tg);track={p,tan,nm,bz,bm,padN,ds}}
-// ---------- game state
-const G={x:0,z:0,h:0,vx:0,vz:0,steer:0,gas:0,brk:0,nit:0,nitT:0,nitCd:0,boostT:0,wasIn:-1,idx:0,lap:1,half:false,t:0,max:0,wa:0,cdT:0,tp:new T.Vector3(),dT:0,vt:0,dance:0,rev:0,ch:0,cs:0,sd:0,sx:0,sz:0,sh:0,vf:0,bz:0,bx:0};
-const RMAX=22,wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
-const keys={};
-function start(){$('dui').style.display='none';dc.style.display='none';reset();}
-function reset(){const t=track,p=t.p[0];Object.assign(G,{x:p[0],z:p[1],h:Math.atan2(t.tan[0][0],t.tan[0][1]),vx:0,vz:0,nitT:0,nitCd:0,boostT:0,wasIn:-1,idx:0,pi:0,pre:0,lap:1,half:false,t:0,max:0,cdT:0,vt:0,dance:0,vf:0,cs:0,sd:0});G.sx=G.x;G.sz=G.z;G.sh=G.h;G.ch=G.h;
- clearSkids();car.visible=true;drv.visible=false;conf.visible=false;pod.visible=false;cRain=false;$('fl').style.opacity=0;$('wz').style.visibility=$('pd').style.visibility=$('spd').style.visibility='';cam.fov=62;cam.updateProjectionMatrix();state='count';show('hud');clearTimeout(G.hid);G.hid=0;$('lg').style.display='flex';$('cn').textContent='';$('cd').style.display='flex';$('res').classList.remove('on');$('ps').classList.remove('on');
- G.tp.set(G.x-Math.sin(G.h)*12,6,G.z-Math.cos(G.h)*12)}
-function show(h){$('hud').style.display=h=='hud'?'block':'none'}
-function nearest(){const t=track,N_=N;let b=1e9,bi=G.idx;for(let k=-24;k<=24;k++){const i=(G.idx+k+N_)%N_,a=t.p[i];const d=Math.hypot(a[0]-G.x,a[1]-G.z);if(d<b){b=d;bi=i}}G.idx=bi;
- // distance to segment bi..bi+1 and bi-1..bi
- let m=1e9;[[(bi+N-1)%N,bi],[bi,(bi+1)%N]].forEach(([i,j])=>{const a=t.p[i],c=t.p[j],dx=c[0]-a[0],dz=c[1]-a[1];let u=((G.x-a[0])*dx+(G.z-a[1])*dz)/(dx*dx+dz*dz);u=Math.max(0,Math.min(1,u));const px=a[0]+dx*u,pz=a[1]+dz*u,d=Math.hypot(px-G.x,pz-G.z);if(d<m){m=d;G.nx=px;G.nz=pz}});return m}
-function snd(){if(!eg)return;const s=Math.hypot(G.vx,G.vz);eo.frequency.value=55+s*3.2+(G.gas?12:0);eg.gain.value=(state=='race'||state=='finish')?.04+.03*G.gas:0}
-const SP=new T.Vector3();
-function step(dt){
- const f=[Math.sin(G.h),Math.cos(G.h)],r=[-Math.cos(G.h),Math.sin(G.h)];
- let gas=G.gas||keys.ArrowUp||keys.w,rev=G.rev||keys.r,brk=G.brk||keys.ArrowDown||keys.s,st=G.steer+((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0);st=Math.max(-1.6,Math.min(1.6,st));
- if(state=='finish'){gas=0;rev=0;brk=1;st=0}
- if(state!='race'&&state!='finish'){gas=0;rev=0;brk=1;if(state=='count'){st=0;G.vx=G.vz=0;G.x=G.sx;G.z=G.sz;G.h=G.sh}}
- if(gas&&rev){gas=0;rev=0}
- if(brk)rev=0;
- if(state=='race'&&(G.nitT>0||G.boostT>0)&&!brk&&!rev&&G.vf>=0)gas=1;
- const dist=nearest(),off=false;
- if(dist>W+1){const dx=G.x-G.nx,dz=G.z-G.nz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;G.x=G.nx+ux*(W+1);G.z=G.nz+uz*(W+1);const vo=G.vx*ux+G.vz*uz;if(vo>0){G.vx-=ux*vo*1.3;G.vz-=uz*vo*1.3;G.vx*=.97;G.vz*=.97;if(vo>8){beep(90,.15,'square',.12);buzz(Math.min(120,30+vo*6))}}}
- let vf=G.vx*f[0]+G.vz*f[1],vl=G.vx*r[0]+G.vz*r[1];
- G.nitT=Math.max(0,G.nitT-dt);G.boostT=Math.max(0,G.boostT-dt);if(!G.nitT)G.nitCd=Math.max(0,G.nitCd-dt);
- let mx=85+(G.nitT?40:0)+(G.boostT?20:0),ac=48+(G.nitT?60:0)+(G.boostT?35:0)
- const lr=state=='race'?Math.min(1,.35+G.t*2.2):1;
- if(gas){if(vf<mx)vf=Math.min(mx,vf+(vf<0?ac+60:ac*lr)*dt)}
- else if(rev){if(vf>.5)vf=Math.max(0,vf-70*dt);else vf=Math.max(-RMAX,vf-32*dt)}
- else vf-=Math.sign(vf)*Math.min(Math.abs(vf),(off?14:5)*dt);
- if(vf>mx)vf-=(off?40:22)*dt;
- if(brk){if(vf>0)vf=Math.max(0,vf-(state=='finish'?30:60)*dt);else if(vf<0)vf=Math.min(0,vf+60*dt)}
- const sf=Math.min(1,Math.abs(vf)/14)*Math.sign(vf||1)/(1+Math.abs(vf)/110);
- const hb=state=='race'&&brk&&vf>20&&Math.abs(st)>.15;const stv=Math.min(1,Math.abs(st))*Math.sign(st);
- G.h-=st*2.0*sf*dt*(hb?1.35:1);
- const nf=[Math.sin(G.h),Math.cos(G.h)],nr=[-Math.cos(G.h),Math.sin(G.h)];
- {const wx=f[0]*vf+r[0]*vl,wz=f[1]*vf+r[1]*vl;vf=wx*nf[0]+wz*nf[1];vl=wx*nr[0]+wz*nr[1]}
- const grip=((off?2.5:9)-(off?0:5.5)*Math.min(1,Math.abs(st))*Math.min(1,Math.abs(vf)/55))*(hb?.4:1);vl*=Math.exp(-grip*dt);
- G.vx=nf[0]*vf+nr[0]*vl;G.vz=nf[1]*vf+nr[1]*vl;G.x+=G.vx*dt;G.z+=G.vz*dt;
- const spd=Math.hypot(G.vx,G.vz);G.max=Math.max(G.max,spd*3.6);G.vf=vf;
- // boost pads
- if(state=='race'){let inZ=-1;track.bz.forEach(a=>{if(G.idx>=a&&G.idx<=a+track.padN&&!off)inZ=a});if(inZ>=0&&G.wasIn!=inZ&&G.vf>2){G.boostT=1.6;beep(300,.3,'sawtooth',.12,900)}G.wasIn=inZ;
-  // laps
-  const prev=G.pi||0;if(G.idx>N*.45&&G.idx<N*.55)G.half=true;
-  if(prev>N*.8&&G.idx<N*.2&&G.half){G.half=false;if(G.lap>=LAPS){G.ft=G.t;state='finish';G.fa=0;beep(660,.4,'triangle',.2)}else{G.lap++;beep(880,.2,'triangle',.2)}}
-  G.pi=G.idx;G.t+=RAW}
- if(state=='finish'){G.fa+=dt;if(spd<1.5||G.fa>4.5){G.vx=G.vz=0;victory()}}
- // visuals
- fl.forEach((m,i)=>{m.visible=G.nitT>0;m.scale.set(1,.7+Math.random()*.7,1)});
- SP.set(G.x-f[0]*2.2,.6,G.z-f[1]*2.2);
- if(G.nitT>0)for(let i=0;i<2;i++)spawn(SP,-f[0]*8+(Math.random()-.5)*2,Math.random(),-f[1]*8+(Math.random()-.5)*2,.35,Math.random()<.5?0xffc22e:0xff5a1a,.35);
- if(Math.abs(vl)>5||off&&spd>8){if(Math.random()<.6){SP.set(G.x+r[0]*1.1,.3,G.z+r[1]*1.1);spawn(SP,0,1.5,0,.7,off?0x9b7b4a:0xdddddd,.6)}}
- if(state=='race'||state=='finish')skid(spd>10&&(Math.abs(vl)>3.2||(brk&&vf>30)));
- if(state=='race'&&spd>12&&Math.abs(vl)>3.5)buzzDrift(Math.abs(vl));
- if(state=='race'&&Math.abs(vl)>6&&spd>15)[-1,1].forEach(sd=>{if(Math.random()<.8){const w=wheelPos(sd);SP.set(w[0],.15,w[1]);spawn(SP,-G.vx*.15+(Math.random()-.5)*6,1.5+Math.random()*3.5,-G.vz*.15+(Math.random()-.5)*6,.35+Math.random()*.2,Math.random()<.5?0xffe066:0xff8c1a,.14,22)}});
+'use strict';
+/* =========================================================
+   FitQuest v9 — single file app
+   ========================================================= */
+
+/* ---------- i18n ---------- */
+const LANGS = {
+  he:'עברית', en:'English', ar:'العربية', ru:'Русский', fr:'Français', es:'Español',
+  pt:'Português', de:'Deutsch', it:'Italiano', tr:'Türkçe', uk:'Українська', pl:'Polski',
+  ro:'Română', am:'አማርኛ', hi:'हिन्दी', zh:'中文', ja:'日本語', th:'ไทย'
+};
+const RTL_LANGS = new Set(['he','ar']);
+const T = {
+  he:{sub:'1000 שלבים. אימון אמיתי. AI שרואה אותך.', username:'שם משתמש', password:'סיסמה', country:'מדינה', language:'שפה',
+    loginBtn:'התחבר', registerBtn:'הרשם', toRegister:'אין לך חשבון? הרשם עכשיו', toLogin:'כבר יש לך חשבון? התחבר',
+    navHome:'בית', navWorkout:'אימון', navBoard:'דירוג', navProfile:'פרופיל', navGroup:'קבוצה',
+    stage:'שלב נוכחי', totalReps:'סה"כ חזרות', streak:'רצף ימים', start_workout:'🔥 התחל אימון', world:'🌍 עולמי — טופ 5',
+    national:'ארצי', challenge:'אתגר', stagesTab:'שלבים',
+    todayWorkout:'האימון של שלב', demo:'דוגמא', you:'את/ה', reps:'חזרות', stop:'עצור אימון', stageComplete:'שלב הושלם!', great:'מעולה',
+    achievements:'🏅 הישגים', share_whatsapp:'📱 שתף בוואצאפ', logout:'התנתק', settings:'הגדרות', admin:'🛠 פאנל ניהול',
+    create_group:'➕ צור קבוצה', create:'צור', join_group:'🔑 הצטרף לקבוצה', join:'הצטרף', members:'👥 חברים', leave_group:'עזוב קבוצה', groupCodeLabel:'קוד הצטרפות (אפשר לשנות)',
+    redo:'עשה שוב', locked:'🔒 נעול', lockedNear:'עדיין נעול — סיימו קודם את השלבים הקודמים', exercises:'תרגילים', sets:'סטים',
+    search:'חיפוש', save:'שמור', yourStage:'השלב שלך', noRecords:'אין שיאים עדיין', challengeBtn:'⚔️ התחל אתגר מקסימום', start:'התחל'},
+  en:{sub:'1000 stages. Real workouts. AI that sees you.', username:'Username', password:'Password', country:'Country', language:'Language',
+    loginBtn:'Log in', registerBtn:'Sign up', toRegister:"Don't have an account? Sign up", toLogin:'Already have an account? Log in',
+    navHome:'Home', navWorkout:'Workout', navBoard:'Board', navProfile:'Profile', navGroup:'Group',
+    stage:'Current stage', totalReps:'Total reps', streak:'Day streak', start_workout:'🔥 Start Workout', world:'🌍 World — Top 5',
+    national:'National', challenge:'Challenge', stagesTab:'Stages',
+    todayWorkout:'Workout for stage', demo:'Demo', you:'You', reps:'reps', stop:'Stop workout', stageComplete:'Stage complete!', great:'Great',
+    achievements:'🏅 Achievements', share_whatsapp:'📱 Share on WhatsApp', logout:'Log out', settings:'Settings', admin:'🛠 Admin panel',
+    create_group:'➕ Create group', create:'Create', join_group:'🔑 Join group', join:'Join', members:'👥 Members', leave_group:'Leave group', groupCodeLabel:'Join code (editable)',
+    redo:'Do again', locked:'🔒 Locked', lockedNear:'Still locked — finish the previous stages first', exercises:'Exercises', sets:'Sets',
+    search:'Search', save:'Save', yourStage:'Your stage', noRecords:'No records yet', challengeBtn:'⚔️ Start Max Challenge', start:'Start'},
+  ar:{sub:'1000 مرحلة. تمارين حقيقية. ذكاء اصطناعي يراك.', username:'اسم المستخدم', password:'كلمة المرور', country:'الدولة', language:'اللغة',
+    loginBtn:'تسجيل الدخول', registerBtn:'إنشاء حساب', toRegister:'ليس لديك حساب؟ سجل الآن', toLogin:'لديك حساب بالفعل؟ سجل الدخول',
+    navHome:'الرئيسية', navWorkout:'تمرين', navBoard:'الترتيب', navProfile:'الملف الشخصي', navGroup:'مجموعة',
+    stage:'المرحلة الحالية', totalReps:'إجمالي التكرارات', streak:'أيام متتالية', start_workout:'🔥 ابدأ التمرين', world:'🌍 عالمي — أفضل 5',
+    national:'محلي', challenge:'تحدي', stagesTab:'المراحل',
+    todayWorkout:'تمرين المرحلة', demo:'مثال', you:'أنت', reps:'تكرارات', stop:'إيقاف التمرين', stageComplete:'اكتملت المرحلة!', great:'رائع',
+    achievements:'🏅 الإنجازات', share_whatsapp:'📱 مشاركة عبر واتساب', logout:'تسجيل الخروج', settings:'الإعدادات', admin:'🛠 لوحة الإدارة',
+    create_group:'➕ إنشاء مجموعة', create:'إنشاء', join_group:'🔑 الانضمام لمجموعة', join:'انضمام', members:'👥 الأعضاء', leave_group:'مغادرة المجموعة', groupCodeLabel:'رمز الانضمام (قابل للتغيير)',
+    redo:'إعادة', locked:'🔒 مقفل', lockedNear:'ما زال مقفلاً — أكمل المراحل السابقة أولاً', exercises:'تمارين', sets:'مجموعات',
+    search:'بحث', save:'حفظ', yourStage:'مرحلتك', noRecords:'لا توجد أرقام قياسية بعد', challengeBtn:'⚔️ ابدأ تحدي الحد الأقصى', start:'ابدأ'},
+  ru:{sub:'1000 уровней. Настоящие тренировки. ИИ, который видит вас.', username:'Имя пользователя', password:'Пароль', country:'Страна', language:'Язык',
+    loginBtn:'Войти', registerBtn:'Регистрация', toRegister:'Нет аккаунта? Зарегистрируйтесь', toLogin:'Уже есть аккаунт? Войти',
+    navHome:'Главная', navWorkout:'Тренировка', navBoard:'Рейтинг', navProfile:'Профиль', navGroup:'Группа',
+    stage:'Текущий уровень', totalReps:'Всего повторений', streak:'Дней подряд', start_workout:'🔥 Начать тренировку', world:'🌍 Мир — Топ 5',
+    national:'Страна', challenge:'Испытание', stagesTab:'Уровни',
+    todayWorkout:'Тренировка уровня', demo:'Демо', you:'Вы', reps:'повторений', stop:'Остановить', stageComplete:'Уровень пройден!', great:'Отлично',
+    achievements:'🏅 Достижения', share_whatsapp:'📱 Поделиться в WhatsApp', logout:'Выйти', settings:'Настройки', admin:'🛠 Панель администратора',
+    create_group:'➕ Создать группу', create:'Создать', join_group:'🔑 Присоединиться к группе', join:'Присоединиться', members:'👥 Участники', leave_group:'Покинуть группу', groupCodeLabel:'Код для присоединения (можно изменить)',
+    redo:'Повторить', locked:'🔒 Заблокировано', lockedNear:'Пока заблокировано — сначала пройдите предыдущие уровни', exercises:'Упражнения', sets:'Подходы',
+    search:'Поиск', save:'Сохранить', yourStage:'Ваш уровень', noRecords:'Пока нет рекордов', challengeBtn:'⚔️ Начать макс. испытание', start:'Начать'},
+  fr:{sub:"1000 étapes. De vrais entraînements. Une IA qui vous voit.", username:"Nom d'utilisateur", password:'Mot de passe', country:'Pays', language:'Langue',
+    loginBtn:'Connexion', registerBtn:"S'inscrire", toRegister:"Pas de compte ? Inscrivez-vous", toLogin:'Déjà un compte ? Connexion',
+    navHome:'Accueil', navWorkout:'Entraînement', navBoard:'Classement', navProfile:'Profil', navGroup:'Groupe',
+    stage:'Étape actuelle', totalReps:'Répétitions totales', streak:'Jours de suite', start_workout:"🔥 Commencer l'entraînement", world:'🌍 Monde — Top 5',
+    national:'National', challenge:'Défi', stagesTab:'Étapes',
+    todayWorkout:"Entraînement de l'étape", demo:'Démo', you:'Vous', reps:'répétitions', stop:"Arrêter l'entraînement", stageComplete:'Étape terminée !', great:'Génial',
+    achievements:'🏅 Succès', share_whatsapp:'📱 Partager sur WhatsApp', logout:'Déconnexion', settings:'Paramètres', admin:'🛠 Panneau admin',
+    create_group:'➕ Créer un groupe', create:'Créer', join_group:'🔑 Rejoindre un groupe', join:'Rejoindre', members:'👥 Membres', leave_group:'Quitter le groupe', groupCodeLabel:'Code d\'adhésion (modifiable)',
+    redo:'Refaire', locked:'🔒 Verrouillé', lockedNear:"Encore verrouillé — terminez d'abord les étapes précédentes", exercises:'Exercices', sets:'Séries',
+    search:'Rechercher', save:'Enregistrer', yourStage:'Votre étape', noRecords:'Aucun record pour le moment', challengeBtn:'⚔️ Démarrer le défi max', start:'Commencer'},
+  es:{sub:'1000 niveles. Entrenamientos reales. IA que te ve.', username:'Usuario', password:'Contraseña', country:'País', language:'Idioma',
+    loginBtn:'Iniciar sesión', registerBtn:'Registrarse', toRegister:'¿No tienes cuenta? Regístrate', toLogin:'¿Ya tienes cuenta? Inicia sesión',
+    navHome:'Inicio', navWorkout:'Entreno', navBoard:'Ranking', navProfile:'Perfil', navGroup:'Grupo',
+    stage:'Nivel actual', totalReps:'Repeticiones totales', streak:'Racha de días', start_workout:'🔥 Iniciar entrenamiento', world:'🌍 Mundial — Top 5',
+    national:'Nacional', challenge:'Desafío', stagesTab:'Niveles',
+    todayWorkout:'Entrenamiento del nivel', demo:'Demo', you:'Tú', reps:'repeticiones', stop:'Detener entrenamiento', stageComplete:'¡Nivel completado!', great:'Genial',
+    achievements:'🏅 Logros', share_whatsapp:'📱 Compartir en WhatsApp', logout:'Cerrar sesión', settings:'Ajustes', admin:'🛠 Panel de administración',
+    create_group:'➕ Crear grupo', create:'Crear', join_group:'🔑 Unirse a un grupo', join:'Unirse', members:'👥 Miembros', leave_group:'Salir del grupo', groupCodeLabel:'Código de unión (editable)',
+    redo:'Repetir', locked:'🔒 Bloqueado', lockedNear:'Aún bloqueado — completa antes los niveles anteriores', exercises:'Ejercicios', sets:'Series',
+    search:'Buscar', save:'Guardar', yourStage:'Tu nivel', noRecords:'Aún no hay récords', challengeBtn:'⚔️ Iniciar desafío máximo', start:'Empezar'},
+  pt:{sub:'1000 estágios. Treinos reais. IA que te vê.', username:'Nome de usuário', password:'Senha', country:'País', language:'Idioma',
+    loginBtn:'Entrar', registerBtn:'Cadastrar', toRegister:'Não tem conta? Cadastre-se', toLogin:'Já tem conta? Entrar',
+    navHome:'Início', navWorkout:'Treino', navBoard:'Ranking', navProfile:'Perfil', navGroup:'Grupo',
+    stage:'Estágio atual', totalReps:'Total de repetições', streak:'Dias seguidos', start_workout:'🔥 Iniciar treino', world:'🌍 Mundial — Top 5',
+    national:'Nacional', challenge:'Desafio', stagesTab:'Estágios',
+    todayWorkout:'Treino do estágio', demo:'Demo', you:'Você', reps:'repetições', stop:'Parar treino', stageComplete:'Estágio concluído!', great:'Ótimo',
+    achievements:'🏅 Conquistas', share_whatsapp:'📱 Compartilhar no WhatsApp', logout:'Sair', settings:'Configurações', admin:'🛠 Painel admin',
+    create_group:'➕ Criar grupo', create:'Criar', join_group:'🔑 Entrar em grupo', join:'Entrar', members:'👥 Membros', leave_group:'Sair do grupo', groupCodeLabel:'Código de entrada (editável)',
+    redo:'Refazer', locked:'🔒 Bloqueado', lockedNear:'Ainda bloqueado — complete os estágios anteriores primeiro', exercises:'Exercícios', sets:'Séries',
+    search:'Buscar', save:'Salvar', yourStage:'Seu estágio', noRecords:'Ainda sem recordes', challengeBtn:'⚔️ Iniciar desafio máximo', start:'Iniciar'},
+  de:{sub:'1000 Stufen. Echtes Training. KI, die dich sieht.', username:'Benutzername', password:'Passwort', country:'Land', language:'Sprache',
+    loginBtn:'Anmelden', registerBtn:'Registrieren', toRegister:'Kein Konto? Jetzt registrieren', toLogin:'Schon ein Konto? Anmelden',
+    navHome:'Start', navWorkout:'Training', navBoard:'Rangliste', navProfile:'Profil', navGroup:'Gruppe',
+    stage:'Aktuelle Stufe', totalReps:'Wiederholungen gesamt', streak:'Tage in Folge', start_workout:'🔥 Training starten', world:'🌍 Weltweit — Top 5',
+    national:'National', challenge:'Challenge', stagesTab:'Stufen',
+    todayWorkout:'Training für Stufe', demo:'Demo', you:'Du', reps:'Wiederholungen', stop:'Training beenden', stageComplete:'Stufe abgeschlossen!', great:'Super',
+    achievements:'🏅 Erfolge', share_whatsapp:'📱 Auf WhatsApp teilen', logout:'Abmelden', settings:'Einstellungen', admin:'🛠 Admin-Bereich',
+    create_group:'➕ Gruppe erstellen', create:'Erstellen', join_group:'🔑 Gruppe beitreten', join:'Beitreten', members:'👥 Mitglieder', leave_group:'Gruppe verlassen', groupCodeLabel:'Beitrittscode (änderbar)',
+    redo:'Wiederholen', locked:'🔒 Gesperrt', lockedNear:'Noch gesperrt — schließe zuerst die vorherigen Stufen ab', exercises:'Übungen', sets:'Sätze',
+    search:'Suche', save:'Speichern', yourStage:'Deine Stufe', noRecords:'Noch keine Rekorde', challengeBtn:'⚔️ Max-Challenge starten', start:'Start'},
+  it:{sub:"1000 livelli. Allenamenti reali. Un'IA che ti vede.", username:'Nome utente', password:'Password', country:'Paese', language:'Lingua',
+    loginBtn:'Accedi', registerBtn:'Registrati', toRegister:'Non hai un account? Registrati', toLogin:'Hai già un account? Accedi',
+    navHome:'Home', navWorkout:'Allenamento', navBoard:'Classifica', navProfile:'Profilo', navGroup:'Gruppo',
+    stage:'Livello attuale', totalReps:'Ripetizioni totali', streak:'Giorni di fila', start_workout:"🔥 Inizia l'allenamento", world:'🌍 Mondiale — Top 5',
+    national:'Nazionale', challenge:'Sfida', stagesTab:'Livelli',
+    todayWorkout:'Allenamento del livello', demo:'Demo', you:'Tu', reps:'ripetizioni', stop:"Ferma l'allenamento", stageComplete:'Livello completato!', great:'Ottimo',
+    achievements:'🏅 Obiettivi', share_whatsapp:'📱 Condividi su WhatsApp', logout:'Esci', settings:'Impostazioni', admin:'🛠 Pannello admin',
+    create_group:'➕ Crea gruppo', create:'Crea', join_group:'🔑 Unisciti a un gruppo', join:'Unisciti', members:'👥 Membri', leave_group:'Lascia il gruppo', groupCodeLabel:'Codice d\'accesso (modificabile)',
+    redo:'Ripeti', locked:'🔒 Bloccato', lockedNear:'Ancora bloccato — completa prima i livelli precedenti', exercises:'Esercizi', sets:'Serie',
+    search:'Cerca', save:'Salva', yourStage:'Il tuo livello', noRecords:'Nessun record ancora', challengeBtn:'⚔️ Avvia sfida massima', start:'Inizia'},
+  tr:{sub:'1000 aşama. Gerçek antrenmanlar. Sizi gören bir yapay zeka.', username:'Kullanıcı adı', password:'Şifre', country:'Ülke', language:'Dil',
+    loginBtn:'Giriş yap', registerBtn:'Kayıt ol', toRegister:'Hesabın yok mu? Kayıt ol', toLogin:'Zaten hesabın var mı? Giriş yap',
+    navHome:'Ana sayfa', navWorkout:'Antrenman', navBoard:'Sıralama', navProfile:'Profil', navGroup:'Grup',
+    stage:'Mevcut aşama', totalReps:'Toplam tekrar', streak:'Gün serisi', start_workout:'🔥 Antrenmana başla', world:'🌍 Dünya — İlk 5',
+    national:'Ulusal', challenge:'Meydan okuma', stagesTab:'Aşamalar',
+    todayWorkout:'Aşama antrenmanı', demo:'Demo', you:'Sen', reps:'tekrar', stop:'Antrenmanı durdur', stageComplete:'Aşama tamamlandı!', great:'Harika',
+    achievements:'🏅 Başarılar', share_whatsapp:"📱 WhatsApp'ta paylaş", logout:'Çıkış yap', settings:'Ayarlar', admin:'🛠 Yönetici paneli',
+    create_group:'➕ Grup oluştur', create:'Oluştur', join_group:'🔑 Gruba katıl', join:'Katıl', members:'👥 Üyeler', leave_group:'Gruptan ayrıl', groupCodeLabel:'Katılım kodu (düzenlenebilir)',
+    redo:'Tekrar yap', locked:'🔒 Kilitli', lockedNear:'Hâlâ kilitli — önce önceki aşamaları tamamlayın', exercises:'Egzersizler', sets:'Set',
+    search:'Ara', save:'Kaydet', yourStage:'Aşamanız', noRecords:'Henüz rekor yok', challengeBtn:'⚔️ Maks. meydan okumayı başlat', start:'Başla'},
+  uk:{sub:"1000 рівнів. Справжні тренування. ШІ, який вас бачить.", username:"Ім'я користувача", password:'Пароль', country:'Країна', language:'Мова',
+    loginBtn:'Увійти', registerBtn:'Реєстрація', toRegister:'Немає акаунту? Зареєструйтесь', toLogin:'Вже є акаунт? Увійти',
+    navHome:'Головна', navWorkout:'Тренування', navBoard:'Рейтинг', navProfile:'Профіль', navGroup:'Група',
+    stage:'Поточний рівень', totalReps:'Всього повторень', streak:'Днів поспіль', start_workout:'🔥 Почати тренування', world:'🌍 Світ — Топ 5',
+    national:'Країна', challenge:'Виклик', stagesTab:'Рівні',
+    todayWorkout:'Тренування рівня', demo:'Демо', you:'Ви', reps:'повторень', stop:'Зупинити тренування', stageComplete:'Рівень пройдено!', great:'Чудово',
+    achievements:'🏅 Досягнення', share_whatsapp:'📱 Поділитися у WhatsApp', logout:'Вийти', settings:'Налаштування', admin:'🛠 Панель адміністратора',
+    create_group:'➕ Створити групу', create:'Створити', join_group:'🔑 Приєднатися до групи', join:'Приєднатися', members:'👥 Учасники', leave_group:'Покинути групу', groupCodeLabel:'Код приєднання (можна змінити)',
+    redo:'Повторити', locked:'🔒 Заблоковано', lockedNear:'Поки заблоковано — спочатку пройдіть попередні рівні', exercises:'Вправи', sets:'Підходи',
+    search:'Пошук', save:'Зберегти', yourStage:'Ваш рівень', noRecords:'Поки немає рекордів', challengeBtn:'⚔️ Почати макс. виклик', start:'Почати'},
+  pl:{sub:'1000 etapów. Prawdziwe treningi. AI, która cię widzi.', username:'Nazwa użytkownika', password:'Hasło', country:'Kraj', language:'Język',
+    loginBtn:'Zaloguj się', registerBtn:'Zarejestruj się', toRegister:'Nie masz konta? Zarejestruj się', toLogin:'Masz już konto? Zaloguj się',
+    navHome:'Start', navWorkout:'Trening', navBoard:'Ranking', navProfile:'Profil', navGroup:'Grupa',
+    stage:'Aktualny etap', totalReps:'Łączne powtórzenia', streak:'Dni z rzędu', start_workout:'🔥 Rozpocznij trening', world:'🌍 Świat — Top 5',
+    national:'Krajowy', challenge:'Wyzwanie', stagesTab:'Etapy',
+    todayWorkout:'Trening etapu', demo:'Demo', you:'Ty', reps:'powtórzeń', stop:'Zatrzymaj trening', stageComplete:'Etap ukończony!', great:'Świetnie',
+    achievements:'🏅 Osiągnięcia', share_whatsapp:'📱 Udostępnij w WhatsApp', logout:'Wyloguj się', settings:'Ustawienia', admin:'🛠 Panel admina',
+    create_group:'➕ Utwórz grupę', create:'Utwórz', join_group:'🔑 Dołącz do grupy', join:'Dołącz', members:'👥 Członkowie', leave_group:'Opuść grupę', groupCodeLabel:'Kod dołączenia (edytowalny)',
+    redo:'Powtórz', locked:'🔒 Zablokowane', lockedNear:'Nadal zablokowane — najpierw ukończ poprzednie etapy', exercises:'Ćwiczenia', sets:'Serie',
+    search:'Szukaj', save:'Zapisz', yourStage:'Twój etap', noRecords:'Brak rekordów', challengeBtn:'⚔️ Rozpocznij max wyzwanie', start:'Start'},
+  ro:{sub:'1000 de etape. Antrenamente reale. AI care te vede.', username:'Nume utilizator', password:'Parolă', country:'Țară', language:'Limbă',
+    loginBtn:'Conectare', registerBtn:'Înregistrare', toRegister:'Nu ai cont? Înregistrează-te', toLogin:'Ai deja cont? Conectează-te',
+    navHome:'Acasă', navWorkout:'Antrenament', navBoard:'Clasament', navProfile:'Profil', navGroup:'Grup',
+    stage:'Etapa curentă', totalReps:'Total repetări', streak:'Zile consecutive', start_workout:'🔥 Începe antrenamentul', world:'🌍 Global — Top 5',
+    national:'Național', challenge:'Provocare', stagesTab:'Etape',
+    todayWorkout:'Antrenamentul etapei', demo:'Demo', you:'Tu', reps:'repetări', stop:'Oprește antrenamentul', stageComplete:'Etapă finalizată!', great:'Grozav',
+    achievements:'🏅 Realizări', share_whatsapp:'📱 Distribuie pe WhatsApp', logout:'Deconectare', settings:'Setări', admin:'🛠 Panou admin',
+    create_group:'➕ Creează grup', create:'Creează', join_group:'🔑 Alătură-te unui grup', join:'Alătură-te', members:'👥 Membri', leave_group:'Părăsește grupul', groupCodeLabel:'Cod de alăturare (editabil)',
+    redo:'Repetă', locked:'🔒 Blocat', lockedNear:'Încă blocat — finalizează mai întâi etapele anterioare', exercises:'Exerciții', sets:'Seturi',
+    search:'Caută', save:'Salvează', yourStage:'Etapa ta', noRecords:'Încă nu există recorduri', challengeBtn:'⚔️ Începe provocarea maximă', start:'Începe'},
+  am:{sub:'1000 ደረጃዎች። እውነተኛ ልምምድ። የሚያይዎት AI።', username:'የተጠቃሚ ስም', password:'የይለፍ ቃል', country:'ሀገር', language:'ቋንቋ',
+    loginBtn:'ግባ', registerBtn:'መዝገብ', toRegister:'መለያ የለህም? አሁን ተመዝገብ', toLogin:'መለያ አለህ? ግባ',
+    navHome:'ቤት', navWorkout:'ልምምድ', navBoard:'ደረጃ ሰሌዳ', navProfile:'መገለጫ', navGroup:'ቡድን',
+    stage:'የአሁኑ ደረጃ', totalReps:'ጠቅላላ ድግግሞሽ', streak:'ተከታታይ ቀናት', start_workout:'🔥 ልምምድ ጀምር', world:'🌍 ዓለም አቀፍ — ምርጥ 5',
+    national:'ብሔራዊ', challenge:'ፈተና', stagesTab:'ደረጃዎች',
+    todayWorkout:'የደረጃ ልምምድ', demo:'ማሳያ', you:'አንተ', reps:'ድግግሞሽ', stop:'ልምምድ አቁም', stageComplete:'ደረጃ ተጠናቋል!', great:'እጅግ በጣም ጥሩ',
+    achievements:'🏅 ስኬቶች', share_whatsapp:'📱 በዋትስአፕ አጋራ', logout:'ውጣ', settings:'ቅንብሮች', admin:'🛠 የአስተዳዳሪ ፓነል',
+    create_group:'➕ ቡድን ፍጠር', create:'ፍጠር', join_group:'🔑 ቡድን ተቀላቀል', join:'ተቀላቀል', members:'👥 አባላት', leave_group:'ቡድን ልቀቅ', groupCodeLabel:'የመቀላቀያ ኮድ (ሊቀየር ይችላል)',
+    redo:'እንደገና አድርግ', locked:'🔒 የተቆለፈ', lockedNear:'አሁንም የተቆለፈ — መጀመሪያ ቀደም ያሉ ደረጃዎችን ጨርስ', exercises:'ልምምዶች', sets:'ስብስቦች',
+    search:'ፈልግ', save:'አስቀምጥ', yourStage:'ደረጃህ', noRecords:'እስካሁን ምንም ክብረ ወሰን የለም', challengeBtn:'⚔️ ከፍተኛ ፈተና ጀምር', start:'ጀምር'},
+  hi:{sub:'1000 चरण। असली वर्कआउट। AI जो आपको देखता है।', username:'उपयोगकर्ता नाम', password:'पासवर्ड', country:'देश', language:'भाषा',
+    loginBtn:'लॉग इन करें', registerBtn:'साइन अप करें', toRegister:'खाता नहीं है? अभी साइन अप करें', toLogin:'पहले से खाता है? लॉग इन करें',
+    navHome:'होम', navWorkout:'वर्कआउट', navBoard:'लीडरबोर्ड', navProfile:'प्रोफ़ाइल', navGroup:'समूह',
+    stage:'वर्तमान चरण', totalReps:'कुल दोहराव', streak:'लगातार दिन', start_workout:'🔥 वर्कआउट शुरू करें', world:'🌍 विश्व — टॉप 5',
+    national:'राष्ट्रीय', challenge:'चुनौती', stagesTab:'चरण',
+    todayWorkout:'चरण का वर्कआउट', demo:'डेमो', you:'आप', reps:'दोहराव', stop:'वर्कआउट रोकें', stageComplete:'चरण पूरा हुआ!', great:'बहुत बढ़िया',
+    achievements:'🏅 उपलब्धियाँ', share_whatsapp:'📱 व्हाट्सएप पर शेयर करें', logout:'लॉग आउट', settings:'सेटिंग्स', admin:'🛠 एडमिन पैनल',
+    create_group:'➕ समूह बनाएं', create:'बनाएं', join_group:'🔑 समूह में शामिल हों', join:'शामिल हों', members:'👥 सदस्य', leave_group:'समूह छोड़ें', groupCodeLabel:'जॉइन कोड (संपादन योग्य)',
+    redo:'फिर से करें', locked:'🔒 लॉक', lockedNear:'अभी भी लॉक — पहले पिछले चरण पूरे करें', exercises:'व्यायाम', sets:'सेट',
+    search:'खोजें', save:'सहेजें', yourStage:'आपका चरण', noRecords:'अभी तक कोई रिकॉर्ड नहीं', challengeBtn:'⚔️ मैक्स चैलेंज शुरू करें', start:'शुरू करें'},
+  zh:{sub:'1000个关卡。真实锻炼。看得见你的AI。', username:'用户名', password:'密码', country:'国家', language:'语言',
+    loginBtn:'登录', registerBtn:'注册', toRegister:'没有账号？立即注册', toLogin:'已有账号？登录',
+    navHome:'首页', navWorkout:'训练', navBoard:'排行榜', navProfile:'我的', navGroup:'小组',
+    stage:'当前关卡', totalReps:'总次数', streak:'连续天数', start_workout:'🔥 开始训练', world:'🌍 全球 — 前5名',
+    national:'本国', challenge:'挑战', stagesTab:'关卡',
+    todayWorkout:'关卡训练', demo:'示范', you:'你', reps:'次', stop:'停止训练', stageComplete:'关卡完成！', great:'太棒了',
+    achievements:'🏅 成就', share_whatsapp:'📱 分享到WhatsApp', logout:'退出登录', settings:'设置', admin:'🛠 管理面板',
+    create_group:'➕ 创建小组', create:'创建', join_group:'🔑 加入小组', join:'加入', members:'👥 成员', leave_group:'退出小组', groupCodeLabel:'加入代码（可编辑）',
+    redo:'重新挑战', locked:'🔒 已锁定', lockedNear:'仍然锁定 — 请先完成之前的关卡', exercises:'动作', sets:'组数',
+    search:'搜索', save:'保存', yourStage:'你的关卡', noRecords:'暂无记录', challengeBtn:'⚔️ 开始极限挑战', start:'开始'},
+  ja:{sub:'1000ステージ。本物のトレーニング。あなたを見るAI。', username:'ユーザー名', password:'パスワード', country:'国', language:'言語',
+    loginBtn:'ログイン', registerBtn:'新規登録', toRegister:'アカウントがない方はこちら', toLogin:'すでにアカウントをお持ちの方はログイン',
+    navHome:'ホーム', navWorkout:'トレーニング', navBoard:'ランキング', navProfile:'プロフィール', navGroup:'グループ',
+    stage:'現在のステージ', totalReps:'合計回数', streak:'連続日数', start_workout:'🔥 トレーニング開始', world:'🌍 世界 — トップ5',
+    national:'国内', challenge:'チャレンジ', stagesTab:'ステージ',
+    todayWorkout:'ステージのトレーニング', demo:'デモ', you:'あなた', reps:'回', stop:'トレーニング終了', stageComplete:'ステージクリア！', great:'最高',
+    achievements:'🏅 実績', share_whatsapp:'📱 WhatsAppで共有', logout:'ログアウト', settings:'設定', admin:'🛠 管理パネル',
+    create_group:'➕ グループ作成', create:'作成', join_group:'🔑 グループに参加', join:'参加', members:'👥 メンバー', leave_group:'グループを退出', groupCodeLabel:'参加コード（編集可能）',
+    redo:'もう一度', locked:'🔒 ロック中', lockedNear:'まだロック中 — 先に前のステージをクリアしてください', exercises:'種目', sets:'セット',
+    search:'検索', save:'保存', yourStage:'あなたのステージ', noRecords:'まだ記録がありません', challengeBtn:'⚔️ 最大チャレンジ開始', start:'開始'},
+  th:{sub:'1,000 ด่าน ออกกำลังกายจริง AI ที่มองเห็นคุณ', username:'ชื่อผู้ใช้', password:'รหัสผ่าน', country:'ประเทศ', language:'ภาษา',
+    loginBtn:'เข้าสู่ระบบ', registerBtn:'สมัครสมาชิก', toRegister:'ยังไม่มีบัญชี? สมัครเลย', toLogin:'มีบัญชีแล้ว? เข้าสู่ระบบ',
+    navHome:'หน้าแรก', navWorkout:'ออกกำลังกาย', navBoard:'อันดับ', navProfile:'โปรไฟล์', navGroup:'กลุ่ม',
+    stage:'ด่านปัจจุบัน', totalReps:'จำนวนครั้งทั้งหมด', streak:'วันต่อเนื่อง', start_workout:'🔥 เริ่มออกกำลังกาย', world:'🌍 ทั่วโลก — ท็อป 5',
+    national:'ในประเทศ', challenge:'ท้าทาย', stagesTab:'ด่าน',
+    todayWorkout:'การฝึกของด่าน', demo:'ตัวอย่าง', you:'คุณ', reps:'ครั้ง', stop:'หยุดออกกำลังกาย', stageComplete:'ผ่านด่านแล้ว!', great:'เยี่ยมมาก',
+    achievements:'🏅 ความสำเร็จ', share_whatsapp:'📱 แชร์ผ่าน WhatsApp', logout:'ออกจากระบบ', settings:'ตั้งค่า', admin:'🛠 แผงผู้ดูแลระบบ',
+    create_group:'➕ สร้างกลุ่ม', create:'สร้าง', join_group:'🔑 เข้าร่วมกลุ่ม', join:'เข้าร่วม', members:'👥 สมาชิก', leave_group:'ออกจากกลุ่ม', groupCodeLabel:'รหัสเข้าร่วม (แก้ไขได้)',
+    redo:'ทำอีกครั้ง', locked:'🔒 ล็อกอยู่', lockedNear:'ยังล็อกอยู่ — ผ่านด่านก่อนหน้าก่อน', exercises:'ท่าออกกำลังกาย', sets:'เซ็ต',
+    search:'ค้นหา', save:'บันทึก', yourStage:'ด่านของคุณ', noRecords:'ยังไม่มีสถิติ', challengeBtn:'⚔️ เริ่มชาเลนจ์สูงสุด', start:'เริ่ม'},
+};
+function tr(lang, key){ return (T[lang]&&T[lang][key]) || T.he[key] || key; }
+function applyLang(lang){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL_LANGS.has(lang) ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const k = el.getAttribute('data-t');
+    el.textContent = tr(lang, k);
+  });
 }
-const tmpA=new T.Vector3(),tmpB=new T.Vector3(),look=new T.Vector3();
-function updCam(dt){
- camT+=(mode-camT)*(1-Math.exp(-5*dt));const e=camT*camT*(3-2*camT);
- const s=Math.hypot(G.vx,G.vz),f=[Math.sin(G.h),Math.cos(G.h)];
- if(state=='victory'){G.vt+=dt;const t=G.vt,sm=x=>x*x*(3-2*x),R=15-6*sm(Math.min(1,t/3)),an=G.oa+t*.5;tmpA.set(G.x+Math.sin(an)*R,2.2+3.8*sm(Math.min(1,t/4.5))+Math.sin(t*1.3)*.5,G.z+Math.cos(an)*R);cam.position.lerp(tmpA,1-Math.exp(-5*dt));cam.lookAt(G.x,1.4+Math.min(t,3)*.2,G.z);cam.fov=52+16*Math.exp(-t*1.6);cam.updateProjectionMatrix();return}
- G.oa=Math.atan2(cam.position.x-G.x,cam.position.z-G.z);
- G.cs+=(s-G.cs)*(1-Math.exp(-6*dt));const cs=G.cs;
- G.ch+=wrapA(G.h-G.ch)*(1-Math.exp(-7*dt));
- const hh=G.ch+wrapA(G.h-G.ch)*e,fc=[Math.sin(hh),Math.cos(hh)];
- const k=1-Math.exp(-5*dt);G.tp.lerp(tmpA.set(G.x-fc[0]*(12+cs*.04),4.6+cs*.01,G.z-fc[1]*(12+cs*.04)),k);
- tmpB.set(G.x+f[0]*.2,1.2,G.z+f[1]*.2);
- cam.position.lerpVectors(G.tp,tmpB,e);
- look.set(G.x+fc[0]*(30+e*14),9.5-7*e,G.z+fc[1]*(30+e*14));cam.lookAt(look);
- if(e>.5)cam.rotateZ(-G.steer*.05);
- const fov=64+cs*.18+e*8,nf=cam.fov+(fov-cam.fov)*(1-Math.exp(-6*dt));if(Math.abs(nf-cam.fov)>.005){cam.fov=nf;cam.updateProjectionMatrix()}
- const vis=e<.8;if(car.visible!==vis)car.visible=vis;const eo2=Math.round(e*100)/100;if(G.dop!==eo2){G.dop=eo2;$('dash').style.opacity=eo2}
+
+/* ---------- countries ---------- */
+const COUNTRIES = [
+  ['IL','🇮🇱','ישראל'],['US','🇺🇸','ארה"ב'],['RU','🇷🇺','רוסיה'],['FR','🇫🇷','צרפת'],['UA','🇺🇦','אוקראינה'],
+  ['ET','🇪🇹','אתיופיה'],['MA','🇲🇦','מרוקו'],['AR','🇦🇷','ארגנטינה'],['BR','🇧🇷','ברזיל'],['DE','🇩🇪','גרמניה'],
+  ['GB','🇬🇧','בריטניה'],['CA','🇨🇦','קנדה'],['AU','🇦🇺','אוסטרליה'],['PL','🇵🇱','פולין'],['RO','🇷🇴','רומניה'],
+  ['GE','🇬🇪','גאורגיה'],['UZ','🇺🇿','אוזבקיסטן'],['IN','🇮🇳','הודו'],['CN','🇨🇳','סין'],['JP','🇯🇵','יפן'],
+  ['TH','🇹🇭','תאילנד'],['TR','🇹🇷','תורכיה'],['IT','🇮🇹','איטליה'],['ES','🇪🇸','ספרד'],['PT','🇵🇹','פורטוגל'],
+  ['NL','🇳🇱','הולנד'],['BE','🇧🇪','בלגיה'],['ZA','🇿🇦','דרום אפריקה'],['MX','🇲🇽','מקסיקו'],['YE','🇾🇪','תימן']
+];
+function countryFlag(code){ const c = COUNTRIES.find(c=>c[0]===code); return c?c[1]:'🏳️'; }
+function countryName(code){ const c = COUNTRIES.find(c=>c[0]===code); return c?c[2]:code; }
+function fillSelect(sel, opts, valueFn, labelFn){
+  sel.innerHTML = opts.map(o=>`<option value="${valueFn(o)}">${labelFn(o)}</option>`).join('');
 }
-function firework(x,y,z){const c=new T.Color().setHSL(Math.random(),1,.6).getHex(),R=Math.random;for(let k=0;k<28;k++){const th=R()*6.283,ph=Math.acos(2*R()-1),sp=8+R()*5;SP.set(x,y,z);spawn(SP,Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp,1.1+R()*.5,c,.3,8)}}
-function victory(){state='victory';G.vt=0;G.dT=0;G.spin=0;G.fw=.2;G.f1=G.f2=0;car.visible=true;mode=0;G.oa=Math.atan2(cam.position.x-G.x,cam.position.z-G.z);$('dash').style.opacity=0;G.dop=-1;drv.visible=false;$('wz').style.visibility=$('pd').style.visibility=$('spd').style.visibility='hidden';
- const pb=getRec(LAPS),nb=!pb||G.ft<pb;if(nb)setRec(LAPS,G.ft);
- $('rst').innerHTML=`<div>Time ${fmt(G.ft)}</div><div>Top speed ${G.max|0} km/h</div><div>Best (${LAPS} lap${LAPS>1?'s':''}) ${fmt(nb?G.ft:pb)}${nb?' (new record!)':''}</div>`;
- burst([G.x,2,G.z],false,.1);beep(900,1.6,'sawtooth',.05,450);
- [0,.5,1,1.6].forEach((d,i)=>setTimeout(()=>beep([523,659,784,1047][i],.4,'triangle',.2),d*500+50))}
-function animDrv(dt){if(state!='victory')return;const t=G.vt,R=Math.random;
- const T1=2.8,k=Math.min(1,t/T1),spin=(1-Math.pow(1-k,3))*Math.PI*4,om=k<1?3*Math.pow(1-k,2)*Math.PI*4/T1:0;
- G.spin=spin;car.rotation.y=G.h+spin;
- skid(om>2,G.h+spin);
- if(om>1.5)[-1,1].forEach(sd=>{const w=wheelPos(sd,G.h+spin);SP.set(w[0],.25,w[1]);spawn(SP,(R()-.5)*3,.8+R()*1.4,(R()-.5)*3,.8,0xe6e6e6,.8,0);if(om>4&&R()<.5)spawn(SP,(R()-.5)*8,2+R()*3,(R()-.5)*8,.4,0xffb02e,.14,22)});
- const td=t-(T1-.2);
- if(td>=0){drv.visible=true;const u=Math.min(1,td/1.1),r=[-Math.cos(G.h),Math.sin(G.h)],o=-2.6*u;
-  drv.position.set(G.x+r[0]*o,Math.sin(u*Math.PI)*1.4+(u>=1?Math.abs(Math.sin((td-1.1)*5))*.45:0),G.z+r[1]*o);drv.rotation.y=G.h+Math.PI;drv.scale.setScalar(.2+.8*u);
-  arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(u<1?u*2.6:2.6+Math.sin(td*10+i*3)*.4)})}
- G.fw-=dt;if(t>.5&&G.fw<=0){G.fw=.42;const a=R()*6.283,d=8+R()*10;firework(G.x+Math.cos(a)*d,11+R()*10,G.z+Math.sin(a)*d)}
- if(t>=5.5&&!G.f1){G.f1=1;$('fl').style.opacity=1}
- if(t>=6&&!G.f2){G.f2=1;toPodium()}}
-function toPodium(){state='podium';G.pt=0;G.fw=.3;pod.visible=true;G.x=PX-.8;G.z=PZ;G.vx=G.vz=0;
- car.visible=true;car.position.set(PX-.8,3.2,PZ);car.rotation.y=.55;body.rotation.set(0,0,0);fl.forEach(m=>m.visible=false);
- drv.visible=true;drv.scale.setScalar(1);drv.position.set(PX+2.4,3.2,PZ+.9);
- mute();burst([PX,3.6,PZ],true,.3);$('fl').style.opacity=0;
- [0,.2,.4,.6,.9].forEach((d,i)=>setTimeout(()=>beep([523,659,784,1047,1319][i],.5,'triangle',.18),d*1000));
- setTimeout(()=>{if(state=='podium')$('res').classList.add('on')},2600)}
-function podUpd(dt){const t=G.pt+=dt,sm=x=>x*x*(3-2*x),k=sm(Math.min(1,t/2)),zf=cam.aspect<1.4?1+(1.4-cam.aspect)*.6:1,D=(32-15*k)*zf,az=Math.sin(t*.4)*.8,h=8-3*k+Math.sin(t*.55)*.6;
- cam.position.set(PX+Math.sin(az)*D,h,PZ+Math.cos(az)*D);cam.lookAt(PX,4.3,PZ);cam.fov=48;cam.updateProjectionMatrix();
- car.rotation.y=.55+Math.sin(t*.9)*.2;car.position.y=3.2;
- drv.position.y=3.2+Math.abs(Math.sin(t*5.5))*.5;drv.rotation.y=.3+Math.sin(t*2)*.4;
- arms.forEach((a,i)=>{a.rotation.z=(i?-1:1)*(2.6+Math.sin(t*11+i*3)*.35)});
- podLamps.forEach((m,i)=>m.material.color.setHSL((t*.35+i/28)%1,1,.6));
- podBeams.forEach(b=>{b.rotation.z=b.userData.s*(.2+Math.sin(t*1.2+b.userData.s)*.12)});
- G.fw-=dt;if(G.fw<=0){G.fw=.5;firework(PX+(Math.random()-.5)*34,13+Math.random()*10,PZ-8-Math.random()*10)}}
-function confUpd(dt){if(!conf.visible)return;cT+=dt;const dr=Math.exp(-.6*dt);for(let i=0;i<CN;i++){const v=cv[i],j=i*3;v.x*=dr;v.z*=dr;v.y=Math.max(v.y-14*dt,-5.5);const air=cp[j+1]>cGnd+.02,fx=air?Math.sin(cT*4+i)*1.5:0,fz=air?Math.cos(cT*3.3+i*1.7)*1.5:0;cp[j]+=(v.x+fx)*dt;cp[j+1]+=v.y*dt;cp[j+2]+=(v.z+fz)*dt;if(cp[j+1]<=cGnd){if(cRain)confInit(i,false);else{cp[j+1]=cGnd;v.set(0,0,0)}}}cg.attributes.position.needsUpdate=true}
-function partUpd(dt){pool.forEach(q=>{if(!q.m.visible)return;q.l-=dt;if(q.l<=0){q.m.visible=false;return}if(q.g)q.v.y-=q.g*dt;q.m.position.addScaledVector(q.v,dt);const u=q.l/q.ml;q.m.scale.setScalar(q.s*(q.g?(.4+u*.6):(1.6-u)));q.m.material.opacity=Math.min(1,u*(q.g?1.6:.8))})}
-function fmt(t){const m=t/60|0,s=t%60;return m+':'+(s<10?'0':'')+s.toFixed(3)}
-// countdown
-function cdStep(dt){G.cdT+=RAW;const t=G.cdT,L=$('lg').children,n=$('cn');
- for(let i=0;i<3;i++)L[i].className=t<4&&t>=i+.3||t>=3&&t<4?(t>=3?'g':'r'):'';
- const k=Math.floor(t);const txt=t<.3?'':k<3?String(3-k):k<4?'GO!':'';if(n.textContent!=txt){n.textContent=txt;if(txt&&txt!='GO!')beep(440,.2,'square',.15);if(txt=='GO!'){beep(880,.6,'square',.2);state='race';if(G.pre){G.pre=0;nitro()}}}
- if(t>=3&&!G.hid){$('lg').style.display='none';G.hid=setTimeout(()=>$('cd').style.display='none',900)}}
-// ---------- controls
-function hold(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();aud();b.setPointerCapture(e.pointerId);b.classList.add('on');fn(1)});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{b.classList.remove('on');fn(0)}))}
-hold('gas',v=>G.gas=v);hold('br',v=>G.brk=v);hold('rv',v=>G.rev=v);
-function inputsOff(){G.gas=G.brk=G.rev=0;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'))}
-function nitro(){if(G.nitT||G.nitCd)return;if(state=='count'){if(!G.pre){G.pre=1;beep(300,.1,'square',.1)}return}if(state=='race'){G.nitT=2;G.nitCd=6;beep(200,1.2,'sawtooth',.2,900)}}
-hold('ni',v=>{if(v)nitro()});
-const wz=$('wz'),wd=$('wd');let wp=null;G.wt=0;
-// the whole lower-left zone is the wheel: x picks the side, height controls how hard (full lock near the bottom)
-function wheelTouch(e){const R=wz.getBoundingClientRect(),nx=Math.max(-1,Math.min(1,(e.clientX-R.left)/R.width*2-1)),t=Math.max(0,Math.min(1,(e.clientY-R.top)/R.height));
- const dead=.06,sx=Math.abs(nx)<dead?0:Math.sign(nx)*Math.min(1,(Math.abs(nx)-dead)/.2),inten=t<.7?.15+.85*Math.max(0,(t-.1)/.6):1+.6*Math.min(1,(t-.7)/.3);
- G.wt=sx*inten;wd.style.left=((nx+1)*50)+'%';wd.style.top=(t*100)+'%';wd.style.opacity=1}
-function wheelEnd(e){if(e.pointerId===wp){wp=null;G.wt=0;wd.style.opacity=0}}
-wz.addEventListener('pointerdown',e=>{if(wp!==null)return;e.preventDefault();aud();try{wz.setPointerCapture(e.pointerId)}catch(_){}wp=e.pointerId;wheelTouch(e)});
-wz.addEventListener('pointermove',e=>{if(e.pointerId===wp)wheelTouch(e)});
-['pointerup','pointercancel','lostpointercapture'].forEach(n=>wz.addEventListener(n,wheelEnd));
-$('vb').onclick=()=>{vibOn=!vibOn;store.set('sc_vib',vibOn?'1':'0');$('vb').style.opacity=vibOn?1:.4;buzz(60)};$('vb').style.opacity=vibOn?1:.4;if(!navigator.vibrate)$('vb').style.display='none';
-$('cam').onclick=()=>mode=1-mode;
-$('pa').onclick=()=>{if(state=='race'||state=='count'){G.ps=state;state='pause';mute();inputsOff();$('ps').classList.add('on')}};
-$('rs').onclick=()=>{inputsOff();state=G.ps;$('ps').classList.remove('on')};
-$('rt').onclick=reset;$('pm').onclick=toMenu;$('ra').onclick=reset;$('rm').onclick=toMenu;$('rn').onclick=()=>toDraw(true);
-function toMenu(){state='menu';mute();show();car.visible=false;drv.visible=false;conf.visible=false;pod.visible=false;cRain=false;$('fl').style.opacity=0;$('wz').style.visibility=$('pd').style.visibility=$('spd').style.visibility='';cam.fov=62;cam.updateProjectionMatrix();$('cd').style.display='none';$('dash').style.opacity=0;G.dop=-1;['ps','res','rec'].forEach(i=>$(i).classList.remove('on'));$('dui').style.display='none';dc.style.display='none';$('mn').classList.add('on');best()}
-function toDraw(blank){state='draw';mute();show();car.visible=false;drv.visible=false;conf.visible=false;pod.visible=false;cRain=false;$('fl').style.opacity=0;$('wz').style.visibility=$('pd').style.visibility=$('spd').style.visibility='';cam.fov=62;cam.updateProjectionMatrix();['ps','res','mn','rec'].forEach(i=>$(i).classList.remove('on'));$('cd').style.display='none';$('dash').style.opacity=0;G.dop=-1;dc.style.display='block';$('dui').style.display='flex';$('msg').style.visibility='hidden';pts=[];sel();resize();drawPath()}
-$('play').onclick=()=>{aud();toDraw()};$('bk').onclick=toMenu;$('er').onclick=()=>{pts=[];$('msg').style.visibility='hidden';drawPath()};$('go').onclick=build;
-function sel(){document.querySelectorAll('#lps .b').forEach(b=>b.classList.toggle('p',+b.dataset.n==LAPS))}
-document.querySelectorAll('#lps .b').forEach(b=>b.onclick=()=>{LAPS=+b.dataset.n;store.set('sc_laps',LAPS);sel()});sel();
-const NOREC='--:--.---';
-function getRec(l){const v=+store.get('sc_best'+l);return v>0?v:0}
-function setRec(l,v){store.set('sc_best'+l,String(v))}
-function fmt2(t){const m=t/60|0,x=t%60;return String(m).padStart(2,'0')+':'+(x<10?'0':'')+x.toFixed(3)}
-function drawRec(){let h='<table><thead><tr><th>Race</th><th style="text-align:right">Best time</th></tr></thead><tbody>';
- for(let l=1;l<=5;l++){const v=getRec(l);h+='<tr'+(l==LAPS?' class="cur"':'')+'><td>'+l+' lap'+(l>1?'s':'')+'</td><td class="'+(v?'t':'t no')+'">'+(v?fmt2(v):NOREC)+'</td></tr>'}
- $('rtab').innerHTML=h+'</tbody></table>'}
-$('rcb').onclick=()=>{$('mn').classList.remove('on');$('rec').classList.add('on');drawRec()};
-$('rbk').onclick=()=>{$('rec').classList.remove('on');$('mn').classList.add('on')};
-function best(){let h='';for(let n=1;n<=5;n++){const b=getRec(n);if(b)h+='<div><span>'+n+' lap'+(n>1?'s':'')+'</span><b>'+fmt2(b)+'</b></div>'}$('bs').innerHTML=h?'<div class="bh">BEST TIMES</div>'+h:''}
-const kn=e=>e.key.length==1?e.key.toLowerCase():e.key;
-addEventListener('keydown',e=>{keys[kn(e)]=true;if(e.key==' '){e.preventDefault();nitro()}if(e.key=='c'||e.key=='C')mode=1-mode});addEventListener('keyup',e=>keys[kn(e)]=false);
-addEventListener('blur',()=>{inputsOff();for(const k in keys)keys[k]=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){inputsOff();if(state=='race'||state=='count')$('pa').onclick()}});
-addEventListener('contextmenu',e=>e.preventDefault());
-// ---------- speedometer
-(function(){const MAX=400,C=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r],f2=v=>v.toFixed(2);
- let h='<svg viewBox="-60 -60 120 120"><defs><radialGradient id="sgd" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#04070b"/></radialGradient><linearGradient id="sgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf3"/><stop offset=".5" stop-color="#8d96a3"/><stop offset="1" stop-color="#d4d9e1"/></linearGradient></defs><circle r="58.5" fill="url(#sgb)"/><circle r="55.5" fill="#1a1f27"/><circle r="53" fill="url(#sgd)"/>';
- for(let v=0;v<=MAX;v+=10){const a=-135+270*v/MAX,mj=v%100==0,md=v%50==0,r1=mj?42:md?45:48.5,p1=C(a,r1),p2=C(a,52);h+='<line x1="'+f2(p1[0])+'" y1="'+f2(p1[1])+'" x2="'+f2(p2[0])+'" y2="'+f2(p2[1])+'" stroke="'+(v>=300?'#ff4a3d':'#eef2f8')+'" stroke-width="'+(mj?2:md?1.3:.7)+'" stroke-linecap="round"/>';
-  if(mj){const t=C(a,33.5);h+='<text x="'+f2(t[0])+'" y="'+f2(t[1]+2.6)+'" text-anchor="middle" font-size="7.5" font-weight="800" fill="'+(v>=300?'#ff4a3d':'#eef2f8')+'" font-family="Trebuchet MS,system-ui,sans-serif">'+v+'</text>'}}
- h+='<text id="sgear" x="0" y="17" text-anchor="middle" font-size="7" font-weight="900" fill="#27e6ff" font-family="Trebuchet MS,system-ui,sans-serif">D</text><text id="sv" x="0" y="32" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="ui-monospace,Menlo,monospace">0</text><text x="0" y="40" text-anchor="middle" font-size="5.2" font-weight="800" fill="#9fb3c8" font-family="Trebuchet MS,system-ui,sans-serif">km/h</text><g id="ndl"><polygon points="-1.8,9 1.8,9 .7,-47 -.7,-47" fill="#ff3b30" stroke="#7a0f08" stroke-width=".4"/><circle r="5.2" fill="#12161c" stroke="#aab3c0" stroke-width="1.1"/></g></svg>';
- $('spd').innerHTML=h})();
-const NDL=$('ndl'),cache={};function setT(id,v){if(cache[id]!==v){cache[id]=v;$(id).textContent=v}}
-// shadow map: move the light in whole shadow-texels only, otherwise shadow edges shimmer as the car moves
-const SDv=new T.Vector3(60,100,40),SDn=SDv.clone().normalize(),SRv=new T.Vector3().crossVectors(new T.Vector3(0,1,0),SDn).normalize(),SUv=new T.Vector3().crossVectors(SDn,SRv).normalize(),STv=new T.Vector3(),TEXEL=100/1024;
-function snapSun(x,z){STv.set(x,0,z);const a=STv.dot(SRv),b=STv.dot(SUv);STv.addScaledVector(SRv,Math.round(a/TEXEL)*TEXEL-a).addScaledVector(SUv,Math.round(b/TEXEL)*TEXEL-b);sun.target.position.copy(STv);sun.position.copy(STv).add(SDv)}
-// ---------- loop
-let last=performance.now(),dts=1/60,RAW=1/60,pAcc=0,pN=0;
-function loop(n){requestAnimationFrame(loop);
- const raw=Math.max(0,Math.min(.1,(n-last)/1000));last=n;RAW=Math.min(.05,raw);dts+=(RAW-dts)*.25;const dt=dts;
- if(!document.hidden&&(state=='race'||state=='count')){pAcc+=raw;pN++;if(pAcc>2){const fps=pN/pAcc;pAcc=0;pN=0;if(fps<45&&PR>1){PR=Math.max(1,PR-.25);rd.setPixelRatio(PR);resize(true)}}}else{pAcc=0;pN=0}
- const tch=wp!==null;G.wa+=((tch?G.wt*130:0)-G.wa)*(1-Math.exp(-(tch?24:9)*dt));G.steer=Math.sign(G.wa)*Math.pow(Math.abs(G.wa)/130,1.15);
- const wr=Math.round(G.wa*10)/10;if(G.wrd!==wr){G.wrd=wr;$('wi').style.transform='rotate('+wr+'deg)'}
- if(track&&state!='menu'&&state!='draw'){
-  if(state=='count')cdStep(dt);
-  if(state!='pause'){if(state=='podium')podUpd(dt);else{step(dt);updCam(dt);animDrv(dt)}confUpd(dt);partUpd(dt);snd();
-   track.bm.opacity=.6+.3*Math.sin(n*.008);snapSun(G.x,G.z);
-   const kmh=Math.hypot(G.vx,G.vz)*3.6;G.sd+=(kmh-G.sd)*(1-Math.exp(-14*dt));
-   const dg=Math.round((-135+270*Math.min(1.03,G.sd/400))*5)/5;if(G.ndg!==dg){G.ndg=dg;NDL.setAttribute('transform','rotate('+dg+')')}
-   setT('sv',String(Math.round(kmh)));setT('sgear',G.vf<-.5?'R':'D');
-   setT('tm',fmt(state=='finish'||state=='victory'||state=='podium'?G.ft:G.t));setT('lp','Lap '+Math.min(G.lap,LAPS)+'/'+LAPS);
-   const rdy=!G.nitT&&!G.nitCd,nfv='scaleX('+(G.nitT?G.nitT/2:rdy?1:1-G.nitCd/6).toFixed(3)+')';if(cache.nfv!==nfv){cache.nfv=nfv;$('nf').style.transform=nfv}
-   setT('nl',G.nitT?'NITRO ACTIVE':rdy?(G.pre?'NITRO ARMED':'NITRO READY'):'RECHARGING');const nbg=rdy||G.nitT?'linear-gradient(90deg,#ff7a00,#ffd23f)':'#3d6fb5';if(cache.nbg!==nbg){cache.nbg=nbg;$('nf').style.background=nbg}}
- }else{cam.position.set(Math.sin(n*.0002)*260,90,Math.cos(n*.0002)*260);cam.lookAt(0,0,0)}
- rd.render(sc,cam)}
-resize();best();requestAnimationFrame(loop);
-</script></body></html>
+
+/* ---------- storage ---------- */
+const DB_KEY='fq_v9', SESS_KEY='fq_v9s', GRP_KEY='fq_grp';
+function loadDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY))||{users:{}}; }catch(e){ return {users:{}}; } }
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function loadSess(){ try{ return JSON.parse(localStorage.getItem(SESS_KEY)); }catch(e){ return null; } }
+function saveSess(s){ localStorage.setItem(SESS_KEY, JSON.stringify(s)); }
+function loadGrp(){ try{ return JSON.parse(localStorage.getItem(GRP_KEY))||{groups:{}}; }catch(e){ return {groups:{}}; } }
+function saveGrp(g){ localStorage.setItem(GRP_KEY, JSON.stringify(g)); }
+
+const ADMIN_NAME = 'tom yitzhaki';
+function ensureSeed(){
+  const db = loadDB();
+  if(!db.users[ADMIN_NAME]){
+    db.users[ADMIN_NAME] = newUserRecord('tom yitzhaki','123456789','IL','he');
+    db.users[ADMIN_NAME].isAdmin = true;
+    db.users[ADMIN_NAME].stage = 1000;
+    saveDB(db);
+  }
+  return db;
+}
+function newUserRecord(username,password,country,lang){
+  return {
+    username, password, country, lang, stage:1, xp:0,
+    stats:{pushups:0, squats:0, situps:0, other:0, totalReps:0, workouts:0, plankSeconds:0},
+    challengePr:0, groupId:null, lastWorkoutDate:null, streak:0, createdAt:Date.now(), isAdmin:false
+  };
+}
+
+/* ---------- auth ---------- */
+let CUR_USER = null; // in-memory copy of the logged-in user's record (key = lowercase username)
+let CUR_KEY = null;
+
+function findUserKey(db, name){
+  const lower = name.trim().toLowerCase();
+  return Object.keys(db.users).find(k=>k.toLowerCase()===lower) || null;
+}
+function doRegister(name, pass, country, lang){
+  name = name.trim();
+  if(!name || !pass) return tr(lang,'username')+'/'+tr(lang,'password')+' ?';
+  const db = ensureSeed();
+  if(findUserKey(db, name)) return 'שם המשתמש כבר תפוס';
+  const key = name;
+  db.users[key] = newUserRecord(name, pass, country, lang);
+  if(name.toLowerCase()===ADMIN_NAME){ db.users[key].isAdmin=true; db.users[key].stage=1000; db.users[key].password = pass; }
+  saveDB(db);
+  saveSess({username:key});
+  return null;
+}
+function doLogin(name, pass){
+  const db = ensureSeed();
+  const key = findUserKey(db, name);
+  if(!key) return 'משתמש לא נמצא';
+  if(db.users[key].password !== pass) return 'סיסמה שגויה';
+  saveSess({username:key});
+  return null;
+}
+function doLogout(){
+  localStorage.removeItem(SESS_KEY);
+  CUR_USER = null; CUR_KEY = null;
+  location.reload();
+}
+function persistCurUser(){ const db=loadDB(); db.users[CUR_KEY]=CUR_USER; saveDB(db); }
+
+/* ---------- exercise / tier system ---------- */
+const EX = {
+  pushup_reg:{name:'שכיבות סמיכה רגילות', cat:'pushups', howto:'שכבו על הבטן, ידיים ברוחב הכתפיים. הורידו את החזה כמעט עד הרצפה (מרפק מתחת ל-105°) ודחפו בחזרה עד יישור מלא. שמרו על הגוף כקו ישר מהכתפיים ועד העקבים, בלי לשקוע בברכיים.'},
+  situp:{name:'כפיפות בטן', cat:'situps', howto:'לפי כלל האימון: עלייה של לפחות 60° ואז חזרה לשכיבה מלאה. ברכיים 20°-60°, כפות רגליים על הרצפה וידיים לצד הראש. כיילו בשכיבה לפני תחילת הספירה. אין למשוך בצוואר.'},
+  jumping_jack:{name:'קפיצות פיסוק', cat:'other', howto:'עמדו עם רגליים צמודות וידיים לצד הגוף. קפצו תוך פיסוק רגליים והרמת ידיים מעל הראש, ואז קפצו בחזרה למצב ההתחלתי. תנועה רציפה וקצבית.'},
+  bicep_curl:{name:'כפיפות מרפק', cat:'other', howto:'עמדו זקוף/ה עם משקולת או בקבוק מים בכל יד, מרפקים צמודים לגוף. כופפו את המרפקים והרימו את הידיים לכיוון הכתפיים, ואז הורידו לאט ליישור מלא.'},
+  plank:{name:'פלאנק', cat:'other', howto:'תמכו על האמות ועל קצות כפות הרגליים, גוף ישר לגמרי מכתפיים ועד עקבים. הפעילו את הבטן והחזיקו ללא שקיעה באגן.'},
+  shoulder_press:{name:'לחיצת כתפיים', cat:'other', howto:'החזיקו משקולות או בקבוקי מים בגובה הכתפיים. דחפו את הידיים ישר למעלה מעל הראש עד יישור מלא, ואז הורידו בשליטה בחזרה לגובה הכתפיים.'},
+  high_knees:{name:'ברכיים גבוהות', cat:'other', howto:'רוצו במקום תוך הרמת ברכיים גבוה, לפחות עד גובה הירכיים, בקצב מהיר. ידיים זזות בטבעיות בתנועת ריצה.'},
+  pushup_wide:{name:'שכיבות רחבות', cat:'pushups', howto:'כמו שכיבת סמיכה רגילה, אך ידיים רחבות יותר מרוחב הכתפיים. מדגיש את החזה. ירדו עד מרפק חד וחזרו ליישור מלא.'},
+  pushup_diamond:{name:'שכיבות יהלום', cat:'pushups', howto:'שכיבת סמיכה עם האגודלים והאצבעות המורות נוגעים ויוצרים צורת יהלום מתחת לחזה. מדגיש טרייספס וחזה פנימי.'}
+};
+const TIERS = [
+  {min:1,   add:['pushup_reg','situp','jumping_jack']},
+  {min:15,  add:['bicep_curl','plank']},
+  {min:50,  add:['shoulder_press','high_knees']},
+  {min:150, add:['pushup_wide','pushup_diamond']}
+];
+function unlockedPool(stage){
+  let pool = [];
+  TIERS.forEach(t=>{ if(stage>=t.min) pool = pool.concat(t.add); });
+  return pool;
+}
+function numExercisesFor(stage){ return stage<20?2 : stage<200?3 : 4; }
+function numSetsFor(stage){ return Math.max(2, Math.min(6, 2+Math.floor(stage/250))); }
+function repsFor(stage, exId){
+  let base = Math.round(8 + 11*Math.log10(stage+1));
+  const hard = new Set(['pushup_diamond']);
+  if(hard.has(exId)) base = Math.round(base*0.65);
+  return Math.max(5, Math.min(40, base));
+}
+function pickExercises(stage){
+  const pool = unlockedPool(stage);
+  const n = numExercisesFor(stage);
+  const start = stage % pool.length;
+  const step = Math.max(1, Math.floor(pool.length/n));
+  let chosen = [];
+  for(let i=0;i<pool.length && chosen.length<n;i++){
+    const cand = pool[(start+i*step)%pool.length];
+    if(!chosen.includes(cand)) chosen.push(cand);
+  }
+  for(let i=0;i<pool.length && chosen.length<n;i++){
+    const cand = pool[(start+i)%pool.length];
+    if(!chosen.includes(cand)) chosen.push(cand);
+  }
+  return chosen;
+}
+function buildWorkout(stage){
+  const exIds = pickExercises(stage);
+  const sets = numSetsFor(stage);
+  return { stage, sets, exercises: exIds.map(id=>({id, reps:repsFor(stage,id)})) };
+}
+
+/* ---------- geometry ---------- */
+function angleDeg(A,B,C){
+  const v1x=A.x-B.x, v1y=A.y-B.y, v2x=C.x-B.x, v2y=C.y-B.y;
+  const dot = v1x*v2x+v1y*v2y;
+  const m1 = Math.hypot(v1x,v1y), m2=Math.hypot(v2x,v2y);
+  if(m1===0||m2===0) return 0;
+  let cos = dot/(m1*m2);
+  cos = Math.max(-1,Math.min(1,cos));
+  return Math.acos(cos)*180/Math.PI;
+}
+const LM = {NOSE:0, LSH:11, RSH:12, LEL:13, REL:14, LWR:15, RWR:16, LHIP:23, RHIP:24, LKNEE:25, RKNEE:26, LANK:27, RANK:28, LHEEL:29, RHEEL:30};
+function vis(lm,i){ return lm && lm[i] ? (lm[i].visibility||0) : 0; }
+function avgPt(lm,i,j){
+  const a=lm[i], b=lm[j];
+  const va=vis(lm,i), vb=vis(lm,j);
+  if(va>0.35 && vb>0.35) return {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+  if(va>0.15 && va>=vb) return a;
+  if(vb>0.15) return b;
+  return {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+}
+function bodyVisible(lm){
+  return (vis(lm,LM.LSH)+vis(lm,LM.RSH)+vis(lm,LM.LHIP)+vis(lm,LM.RHIP))/4 > 0.22 || Math.max(vis(lm,LM.LSH),vis(lm,LM.RSH))>0.4 && Math.max(vis(lm,LM.LHIP),vis(lm,LM.RHIP))>0.3;
+}
+function heelsVisible(lm){
+  return vis(lm,LM.LANK)>0.35 && vis(lm,LM.RANK)>0.35;
+}
+
+/* torso length (shoulder-hip distance), used to make thresholds independent of distance/tilt */
+function torsoScale(lm){
+  const s=avgPt(lm,LM.LSH,LM.RSH), h=avgPt(lm,LM.LHIP,LM.RHIP);
+  const d=Math.hypot(s.x-h.x,s.y-h.y);
+  return Math.max(0.6, Math.min(1.8, d/0.28));
+}
+/* ---------- rep detectors ---------- */
+const REP_GAP = 550;
+const GATE_WINDOW = 8; // frames of tolerance: a single bad-angle frame won't block a real rep
+class BaseDetector{
+  constructor(){ this.reset(); }
+  reset(){ this.phase='wait'; this.lastRepTime=0; this.msg=''; this._gateHist={}; this.sm=null; this.lo=null; this.hi=null; }
+  gatePass(name, ok){
+    const h = this._gateHist[name] || (this._gateHist[name]=[]);
+    h.push(ok);
+    if(h.length>GATE_WINDOW) h.shift();
+    return h.some(v=>v);
+  }
+  canCount(now){ return now-this.lastRepTime >= REP_GAP; }
+  countRep(now){ this.lastRepTime=now; return true; }
+}
+class PushupDetector extends BaseDetector{
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const shoulder = avgPt(lm,LM.LSH,LM.RSH), elbow = avgPt(lm,LM.LEL,LM.REL), wrist = avgPt(lm,LM.LWR,LM.RWR);
+    const knee = avgPt(lm,LM.LKNEE,LM.RKNEE), hip = avgPt(lm,LM.LHIP,LM.RHIP);
+    const elbowAngle = angleDeg(shoulder, elbow, wrist);
+    const ankleSeen = heelsVisible(lm);
+    // anti-cheat (sagging knees / non-horizontal body) only enforced when the reference points
+    // needed to check it are actually visible — never block counting just because feet are out of frame
+    let kneesOk = true, horizOk = true;
+    if(ankleSeen){
+      const heel = avgPt(lm,LM.LANK,LM.RANK);
+      kneesOk = this.gatePass('knees', knee.y < heel.y - 0.02);
+      horizOk = this.gatePass('horiz', Math.abs(shoulder.y-heel.y) < 0.45);
+    } else {
+      horizOk = this.gatePass('horiz2', Math.abs(shoulder.y-hip.y) < 0.28);
+    }
+    if(!kneesOk){ this.msg='ישרו את הברכיים — לא בכריעה'; return false; }
+    if(!horizOk){ this.msg='שמרו על גוף אופקי'; return false; }
+    let counted=false;
+    if(this.phase!=='down' && elbowAngle<118) this.phase='down';
+    else if(this.phase==='down' && elbowAngle>138){ this.phase='up'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
+    else if(this.phase==='wait' && elbowAngle>138) this.phase='up';
+    return counted;
+  }
+}
+class JumpingJackDetector extends BaseDetector{
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const shoulder = avgPt(lm,LM.LSH,LM.RSH), wrist = avgPt(lm,LM.LWR,LM.RWR);
+    const k=torsoScale(lm);
+    const armsUp = wrist.y < shoulder.y - 0.05*k;
+    const armsDown = wrist.y > shoulder.y + 0.05*k;
+    let counted=false;
+    if(this.phase!=='up' && armsUp) this.phase='up';
+    else if(this.phase==='up' && armsDown){ this.phase='down'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
+    else if(this.phase==='wait' && armsDown) this.phase='down';
+    return counted;
+  }
+}
+class BicepCurlDetector extends BaseDetector{
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const shoulder = avgPt(lm,LM.LSH,LM.RSH), elbow = avgPt(lm,LM.LEL,LM.REL), wrist = avgPt(lm,LM.LWR,LM.RWR);
+    const elbowAngle = angleDeg(shoulder, elbow, wrist);
+    let counted=false;
+    if(this.phase!=='up' && elbowAngle<75) this.phase='up';
+    else if(this.phase==='up' && elbowAngle>140){ this.phase='down'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
+    else if(this.phase==='wait' && elbowAngle>140) this.phase='down';
+    return counted;
+  }
+}
+class ShoulderPressDetector extends BaseDetector{
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const shoulder = avgPt(lm,LM.LSH,LM.RSH), wrist = avgPt(lm,LM.LWR,LM.RWR);
+    const nose = lm[LM.NOSE];
+    const headY = (nose && vis(lm,LM.NOSE)>0.3) ? nose.y : shoulder.y-0.15;
+    const k=torsoScale(lm);
+    const up = wrist.y < headY - 0.01*k;
+    const down = wrist.y > shoulder.y - 0.04*k;
+    let counted=false;
+    if(this.phase!=='up' && up) this.phase='up';
+    else if(this.phase==='up' && down){ this.phase='down'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
+    else if(this.phase==='wait' && down) this.phase='down';
+    return counted;
+  }
+}
+class HighKneesDetector extends BaseDetector{
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const hip = avgPt(lm,LM.LHIP,LM.RHIP);
+    const kneeL = lm[LM.LKNEE], kneeR = lm[LM.RKNEE];
+    const kneeY = Math.min(vis(lm,LM.LKNEE)>0.3?kneeL.y:1, vis(lm,LM.RKNEE)>0.3?kneeR.y:1);
+    const k=torsoScale(lm);
+    const up = kneeY < hip.y + 0.07*k;
+    const down = kneeY > hip.y + 0.18*k;
+    let counted=false;
+    if(this.phase!=='up' && up) this.phase='up';
+    else if(this.phase==='up' && down){ this.phase='down'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
+    else if(this.phase==='wait' && down) this.phase='down';
+    return counted;
+  }
+}
+// Sit-ups use a calibrated side view. Camera geometry estimates contact, not pressure.
+// Knee convention is deliberately a single setting, pending the user's definition.
+const SITUP_RULES={kneeConvention:'interior',kneeMin:20,kneeMax:60,kneeSlack:8,rise:60,riseSlack:0,bottom:25,contactTolerance:0.22,footTolerance:0.25,handFactor:0.9,failHoldMs:350,stableMs:1000};
+const phoneMotion={lastEvent:0,lastVector:null,movingUntil:0,status:'unavailable'};
+function readPhoneMotion(e){
+  const now=performance.now(), a=e.accelerationIncludingGravity, r=e.rotationRate;
+  if(!a || ![a.x,a.y,a.z].every(Number.isFinite)) return;
+  const v=[a.x,a.y,a.z], prev=phoneMotion.lastVector;
+  const change=prev?Math.hypot(...v.map((x,i)=>x-prev[i])):0;
+  const spin=r?Math.max(Math.abs(r.alpha||0),Math.abs(r.beta||0),Math.abs(r.gamma||0)):0;
+  if(change>0.65 || spin>8) phoneMotion.movingUntil=now+650;
+  phoneMotion.lastVector=v; phoneMotion.lastEvent=now; phoneMotion.status='active';
+}
+async function enableSitupMotion(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+      if(await DeviceMotionEvent.requestPermission()!=='granted') phoneMotion.status='denied';
+    }
+  }catch(e){ phoneMotion.status='denied'; }
+}
+window.addEventListener('devicemotion',readPhoneMotion,{passive:true});
+// World landmarks are in metric 3D coordinates, not normalized image pixels.
+// A 2D screen angle is only a projection and can compress a real torso rotation.
+function situpWorldTorso(world,lm){
+  if(!world || !lm) return null;
+  const point=(a,b)=>{
+    const good=i=>world[i] && [world[i].x,world[i].y,world[i].z].every(Number.isFinite) && vis(lm,i)>=0.3;
+    const ids=[a,b].filter(good);
+    if(!ids.length) return null;
+    return ['x','y','z'].map(k=>ids.reduce((n,i)=>n+world[i][k],0)/ids.length);
+  };
+  const shoulder=point(11,12),hip=point(23,24);
+  if(!shoulder || !hip) return null;
+  const v=shoulder.map((n,i)=>n-hip[i]),len=Math.hypot(...v);
+  return len>=0.10 && len<=0.90 ? {unit:v.map(n=>n/len),len} : null;
+}
+class SitupDetector extends BaseDetector{
+  reset(){ super.reset(); this.ref=null; this.calibrating=false; this.stableSince=null; this.stablePose=null; this.invalid=''; this.lastSeen=null; this.suspendedSince=null; this.peak=0; this.failSince={}; this.dbg={state:'ממתין'}; this.lastReject='-'; }
+  beginCalibration(){ this.reset(); this.calibrating=true; this.msg='שכבו על הרצפה ללא תנועה לשנייה. גב ובסיס הצוואר על המזרן, כל הגוף נראה מהצד.'; }
+  pause(now,reason){
+    if(this.suspendedSince==null) this.suspendedSince=now;
+    if(this.ref && now-this.suspendedSince>800) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
+    this.msg=reason; return false;
+  }
+  update(lm,now,context={}){
+    const worldTorso=situpWorldTorso(context.worldLandmarks,lm);
+    const moving=context.moving!==undefined?context.moving:now<phoneMotion.movingUntil;
+    const sensorLive=phoneMotion.lastEvent && now-phoneMotion.lastEvent<1500;
+    const sensorNote=sensorLive?'':' | חיישן תנועה לא זמין: יציבות מוערכת בתמונה בלבד';
+    if(!this.calibrating && !this.ref){ this.msg='הניחו טלפון יציב בגובה הרצפה, צלמו מהצד ולחצו כיול. מגע ברצפה מוערך מהתמונה בלבד.'+sensorNote; return false; }
+    if(moving){ if(this.calibrating){this.stableSince=null;this.stablePose=null;} return this.pause(now,'הטלפון זז. הספירה מושהית עד שיתייצב'); }
+    // Both legs, both hands and ears must be visible. Never count a held/stale pose.
+    const ids=[7,8,11,12,15,16,23,24,25,26,27,28,29,30,31,32];
+    // Side view: the far-side limb is often hidden. Accept a pair if one side is clearly visible and mirror it.
+    if(lm){ lm=lm.map(q=>q); for(const [a,b] of [[7,8],[11,12],[15,16],[23,24],[25,26],[27,28],[29,30],[31,32]]){
+      const va=lm[a]?vis(lm,a):0, vb=lm[b]?vis(lm,b):0;
+      if(va>=0.3 && vb<0.3) lm[b]=lm[a]; else if(vb>=0.3 && va<0.3) lm[a]=lm[b]; } }
+    if(!lm || ids.some(i=>!lm[i] || vis(lm,i)<0.3)){
+      this.dbg={state:'חסר נראות: אחד הצדדים לא נראה'};
+      if(this.calibrating){ this.stableSince=null; this.stablePose=null; }
+      return this.pause(now,'צריך לראות את שתי הרגליים, כפות הרגליים, הידיים והראש. הזיזו מעט את זווית הצילום');
+    }
+    if(this.lastSeen!=null && now-this.lastSeen>800 && this.ref) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
+    this.lastSeen=now;
+    const video=typeof document!=='undefined'?document.getElementById('camVideo'):null;
+    const aspect=context.aspect || (video&&video.videoWidth&&video.videoHeight?video.videoWidth/video.videoHeight:4/3);
+    const p=lm.map(q=>({x:q.x*aspect,y:q.y}));
+    const mid=(a,b)=>({x:(p[a].x+p[b].x)/2,y:(p[a].y+p[b].y)/2});
+    const s=mid(11,12), h=mid(23,24), len=Math.hypot(s.x-h.x,s.y-h.y);
+    const knees=[angleDeg(p[23],p[25],p[27]),angleDeg(p[24],p[26],p[28])].map(a=>SITUP_RULES.kneeConvention==='flexion'?180-a:a);
+    const kneeRawOK=knees.every(a=>a>=SITUP_RULES.kneeMin-SITUP_RULES.kneeSlack && a<=SITUP_RULES.kneeMax+SITUP_RULES.kneeSlack);
+    const handsRawOK=[ [15,7], [16,8] ].every(([w,e])=>Math.hypot(p[w].x-p[e].x,p[w].y-p[e].y)<=len*SITUP_RULES.handFactor);
+    // A gate fails only after it has been failing continuously, so one noisy frame cannot reject a rep.
+    const held=(k,ok)=>{ if(ok){this.failSince[k]=null;return true;} if(this.failSince[k]==null)this.failSince[k]=now; return now-this.failSince[k]<SITUP_RULES.failHoldMs; };
+    const kneeOK=held('knee',kneeRawOK), handsOK=held('hands',handsRawOK);
+    this.dbg={state:this.calibrating?'מכייל':'סופר',knees:knees.map(a=>Math.round(a)),kneeOK:kneeRawOK,handsOK:handsRawOK,handsDist:Math.max(...[[15,7],[16,8]].map(([w,e])=>Math.hypot(p[w].x-p[e].x,p[w].y-p[e].y)/len)).toFixed(2),calibrated:!!this.ref};
+    if(this.calibrating){
+      if(!kneeOK || !handsOK){ this.stableSince=null; this.stablePose=null; this.msg=!kneeOK?'כיול: זווית הברכיים חייבת להיות 20°-60°':'כיול: הניחו ידיים לצד הראש, בלי למשוך בצוואר'; return false; }
+      if(len<0.06 || Math.abs(s.y-h.y)>len*0.45){ this.stableSince=null; this.msg='כיול: שכבו לגמרי על הגב, טלפון מהצד בגובה הרצפה'; return false; }
+      if(!this.stablePose || ids.some(i=>Math.hypot(p[i].x-this.stablePose[i].x,p[i].y-this.stablePose[i].y)>len*0.035)){
+        this.stablePose=p; this.stableSince=now;
+      }
+      if(now-this.stableSince<SITUP_RULES.stableMs){ this.msg='כיול: הישארו בשכיבה ללא תנועה לשנייה'; return false; }
+      const ux=(s.x-h.x)/len, uy=(s.y-h.y)/len;
+      this.ref={p:p.map(q=>({...q})),s,h,len,ux,uy,aspect,worldTorso}; this.calibrating=false; this.phase='down'; this.invalid=''; this.suspendedSince=null;
+      this.msg='הכיול הושלם. עלו לפחות ל-60° וחזרו לשכיבה מלאה'+sensorNote; return false;
+    }
+    const ref=this.ref, scale=ref.len;
+    if(Math.abs(aspect-ref.aspect)>0.1){ this.ref=null; this.msg='כיוון המסך השתנה. שכבו ובצעו כיול מחדש'; return false; }
+    const dotNormal=q=>q.x*(-ref.uy)+q.y*ref.ux;
+    const contact=(a,b)=>Math.abs(dotNormal({x:a.x-b.x,y:a.y-b.y}))<=scale*SITUP_RULES.contactTolerance;
+    const torsoDot=((s.x-h.x)*ref.ux+(s.y-h.y)*ref.uy)/Math.max(0.001,len);
+    const torsoCross=ref.ux*((s.y-h.y)/Math.max(0.001,len))-ref.uy*((s.x-h.x)/Math.max(0.001,len));
+    // Signed angle from the calibrated floor-level torso axis, positive only as the torso rises toward the back.
+    // Choose the rotation sign whose perpendicular points toward the top of the image.
+    const normalY=ref.ux;
+    const riseTurnSign=(normalY<=0?1:-1);
+    const signedCross=torsoCross*riseTurnSign;
+    const projectedAngle=Math.atan2(signedCross,torsoDot)*180/Math.PI;
+    // Lock the source at calibration. Never jump between 2D and 3D mid-rep.
+    let angle=projectedAngle;
+    const angleSource=ref.worldTorso?'3D':'2D side view';
+    if(ref.worldTorso){
+      if(!worldTorso || worldTorso.len/ref.worldTorso.len<0.65 || worldTorso.len/ref.worldTorso.len>1.5){
+        this.dbg={...this.dbg,state:'3D tracking lost',angleSource};
+        return this.pause(now,'מעקב עומק חסר או לא יציב. חזרו לשכיבה; הספירה מושהית');
+      }
+      const a=ref.worldTorso.unit,b=worldTorso.unit;
+      const dot=Math.max(-1,Math.min(1,a.reduce((sum,v,i)=>sum+v*b[i],0)));
+      const cross=Math.hypot(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]);
+      // Screen direction rejects downward movement; the magnitude comes from 3D.
+      angle=Math.atan2(cross,dot)*180/Math.PI*(projectedAngle<0?-1:1);
+    }
+    // In image coordinates upward movement must lift the shoulders, not dive below the floor.
+    const risesUp=(s.y-h.y)-(ref.s.y-ref.h.y)<-scale*0.08;
+    const neck=mid(7,8), refNeck={x:(ref.p[7].x+ref.p[8].x)/2,y:(ref.p[7].y+ref.p[8].y)/2};
+    const bottom=Math.abs(angle)<=15 && Math.abs(projectedAngle)<=SITUP_RULES.bottom && contact(s,ref.s) && contact(h,ref.h) && contact(neck,refNeck);
+    const feet=[27,28,29,30,31,32];
+    const feetRawOK=feet.every(i=>Math.hypot(p[i].x-ref.p[i].x,p[i].y-ref.p[i].y)<=scale*SITUP_RULES.footTolerance);
+    const feetOK=held('feet',feetRawOK);
+    // A common translation of hips and feet suggests camera movement. Preserve phase briefly,
+    // but require the original framing again; never reinterpret it as exercise motion.
+    const dx=h.x-ref.h.x, dy=h.y-ref.h.y;
+    const shifted=Math.hypot(dx,dy)>scale*0.10 && feet.every(i=>Math.hypot((p[i].x-ref.p[i].x)-dx,(p[i].y-ref.p[i].y)-dy)<scale*0.06);
+    if(shifted) return this.pause(now,'המצלמה או הגוף זזו. החזירו את המיקום; אם השתנה קבוע, בצעו כיול מחדש');
+    if(this.suspendedSince!=null && now-this.suspendedSince>800) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
+    this.suspendedSince=null;
+    let failure=!kneeOK?'זווית הברכיים מחוץ ל-20°-60°':!feetOK?'כפות הרגליים התרוממו או זזו מהמיקום המכויל':!handsOK?'הידיים צריכות להישאר לצד הראש, בלי למשוך בצוואר':'';
+    if(this.phase==='down'){
+      if(!bottom){ this.phase='rising'; this.invalid=failure; this.peak=0; }
+      else { this.invalid=''; this.msg=failure || 'מוכן. עלו לפחות ל-60°'+sensorNote; return false; }
+    }
+    if(failure && !this.invalid) this.invalid=failure;
+    if(risesUp) this.peak=Math.max(this.peak,angle);
+    const riseNeed=SITUP_RULES.rise-SITUP_RULES.riseSlack;
+    Object.assign(this.dbg,{angle:Math.round(angle),projectedAngle:Math.round(projectedAngle),angleSource,peak:Math.round(this.peak),riseNeed,risesUp,feetOK:feetRawOK,bottom,phase:this.phase,invalid:this.invalid||''});
+    if(this.peak>=riseNeed-1e-6 && risesUp && !this.invalid) this.phase='up';
+    if(bottom){
+      const counted=this.phase==='up' && !this.invalid && !failure && this.canCount(now);
+      this.msg=counted?'חזרה נספרה. גב ובסיס הצוואר חזרו לגובה המכויל':(this.invalid || 'לא הגעתם ל-60°. החזרה לא נספרה');
+      this.lastReject=counted?'נספר (שיא '+Math.round(this.peak)+'°)':('שיא '+Math.round(this.peak)+'° - '+(this.invalid||'לא עבר '+riseNeed+'°'));
+      this.phase='down'; this.invalid=''; this.peak=0; this.failSince={};
+      if(counted) return this.countRep(now);
+      return false;
+    }
+    this.msg=this.invalid || (this.phase==='up'?'כעת חזרו לשכיבה מלאה: גב ובסיס הצוואר בגובה הרצפה המכויל':`עלו לפחות ל-60° (כעת ${Math.round(angle)}°)`);
+    return false;
+  }
+}
+function renderSitupDebug(d){
+  const o=document.getElementById('situpDebug'); if(!o||o.hidden) return;
+  const g=d.dbg||{}, f=v=>v===undefined?'-':(v?'OK':'FAIL');
+  o.textContent=['state: '+g.state+'  calib: '+(g.calibrated?'yes':'no'),
+   'torso angle: '+(g.angle??'-')+' ['+(g.angleSource??'-')+']  2D: '+(g.projectedAngle??'-')+'  peak: '+(g.peak??'-')+' / need '+(g.riseNeed??'-'),
+   'knee angles: '+(g.knees?g.knees.join(','):'-')+' (20-60)',
+   'gates: knee '+f(g.kneeOK)+' feet '+f(g.feetOK)+' hands '+f(g.handsOK)+(g.handsDist?' ('+g.handsDist+')':''),
+   'rises: '+f(g.risesUp)+' floor: '+f(g.bottom)+' phase: '+(g.phase??'-'),
+   'last rep: '+d.lastReject].join('\n');
+}
+function configureSitupControls(){
+  let controls=document.getElementById('situpControls');
+  if(!controls){
+    controls=document.createElement('div'); controls.id='situpControls'; controls.style.cssText='font-size:11px;line-height:1.3;text-align:center;margin:4px 0';
+    document.getElementById('workoutMsg').before(controls);
+    controls.innerHTML='<button type="button" id="btnSitupCalibrate" class="big-btn" style="padding:6px 12px;font-size:12px;min-height:44px">כיול בשכיבה / כיול מחדש</button><div>צילום מהצד, טלפון יציב בגובה הרצפה. מגע ברצפה וזוויות הם הערכה חזותית, לא מדידה רפואית. אין למשוך בצוואר.</div>';
+    controls.insertAdjacentHTML('beforeend','<button type="button" id="btnSitupDebug" style="font-size:11px;min-height:36px;margin-top:3px;padding:4px 10px">דיבאג: הצג/הסתר</button>');
+    document.getElementById('btnSitupDebug').onclick=()=>{ const o=document.getElementById('situpDebug'); o.hidden=!o.hidden; };
+    const ov=document.createElement('pre'); ov.id='situpDebug'; ov.hidden=false; ov.dir='ltr';
+    ov.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#00e676;font:11px/1.35 monospace;border:1px solid #00e676;border-radius:6px;max-width:92vw;white-space:pre-wrap;pointer-events:none';
+    document.body.appendChild(ov);
+    document.getElementById('btnSitupCalibrate').onclick=()=>{ enableSitupMotion(); if(wDetector instanceof SitupDetector) wDetector.beginCalibration(); };
+  }
+  controls.hidden=!(wDetector instanceof SitupDetector);
+  const dov=document.getElementById('situpDebug'); if(dov && controls.hidden) dov.textContent='';
+  document.body.classList.toggle('situp-active',!controls.hidden);
+}
+
+class PlankDetector extends BaseDetector{
+  reset(){ super.reset(); this.holdMs=0; this.lastTick=0; }
+  update(lm, now){
+    this.msg='';
+    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
+    const shoulder = avgPt(lm,LM.LSH,LM.RSH), hip = avgPt(lm,LM.LHIP,LM.RHIP);
+    const straight = Math.abs(shoulder.y-hip.y) < 0.17;
+    if(!straight){ this.msg='ישרו את הגב'; this.lastTick=0; return false; }
+    if(!this.lastTick) this.lastTick = now;
+    const dt = Math.min(500, now-this.lastTick); this.lastTick = now;
+    this.holdMs += dt;
+    if(this.holdMs >= 1000){ this.holdMs -= 1000; return true; }
+    return false;
+  }
+}
+function makeDetector(exId){
+  if(exId==='plank') return new PlankDetector();
+  if(exId==='jumping_jack') return new JumpingJackDetector();
+  if(exId==='bicep_curl') return new BicepCurlDetector();
+  if(exId==='shoulder_press') return new ShoulderPressDetector();
+  if(exId==='high_knees') return new HighKneesDetector();
+  const cat = EX[exId] ? EX[exId].cat : 'other';
+  if(cat==='situps') return new SitupDetector();
+  return new PushupDetector();
+}
+
+/* ---------- stick figure demo animation ---------- */
+function lerp(a,b,t){ return a+(b-a)*t; }
+function lerpAngle(a,b,t){
+  let d = b-a;
+  d = ((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI) - Math.PI;
+  return a+d*t;
+}
+function boneOf(base,tip){
+  const dx=tip[0]-base[0], dy=tip[1]-base[1];
+  return {len:Math.hypot(dx,dy), ang:Math.atan2(dy,dx)};
+}
+function frameBones(f){
+  return {
+    torso: boneOf(f.hip, f.shoulder),
+    headOff: boneOf(f.shoulder, f.head),
+    upperArm: boneOf(f.shoulder, f.elbow),
+    forearm: boneOf(f.elbow, f.hand),
+    thigh: boneOf(f.hip, f.knee),
+    shin: boneOf(f.knee, f.ankle)
+  };
+}
+function applyBone(base, bone){ return {x:base.x+Math.cos(bone.ang)*bone.len, y:base.y+Math.sin(bone.ang)*bone.len}; }
+// Interpolating raw joint (x,y) positions made limbs visibly shrink mid-transition whenever a
+// joint rotated a lot (the straight-line path between two elbow positions is shorter than the
+// arm itself). Instead, interpolate each bone's angle+length from its parent joint — this keeps
+// every limb a constant length throughout the animation, it only ever rotates.
+function lerpFrame(fa,fb,t){
+  const ba = frameBones(fa), bb = frameBones(fb);
+  const hip = {x:lerp(fa.hip[0],fb.hip[0],t), y:lerp(fa.hip[1],fb.hip[1],t)};
+  const lerpBone = (a,b)=>({len:lerp(a.len,b.len,t), ang:lerpAngle(a.ang,b.ang,t)});
+  const shoulder = applyBone(hip, lerpBone(ba.torso,bb.torso));
+  const head = applyBone(shoulder, lerpBone(ba.headOff,bb.headOff));
+  const elbow = applyBone(shoulder, lerpBone(ba.upperArm,bb.upperArm));
+  const hand = applyBone(elbow, lerpBone(ba.forearm,bb.forearm));
+  const knee = applyBone(hip, lerpBone(ba.thigh,bb.thigh));
+  const ankle = applyBone(knee, lerpBone(ba.shin,bb.shin));
+  return {head, shoulder, elbow, hand, hip, knee, ankle};
+}
+const HUMAN_FRAMES = {
+  pushup:[
+    {head:[.10,.30],shoulder:[.22,.35],elbow:[.22,.55],hand:[.22,.70],hip:[.55,.38],knee:[.75,.45],ankle:[.92,.50]},
+    {head:[.10,.48],shoulder:[.22,.52],elbow:[.24,.60],hand:[.24,.68],hip:[.55,.55],knee:[.75,.60],ankle:[.92,.63]}
+  ],
+  situp:[
+    {head:[.12,.60],shoulder:[.25,.62],elbow:[.20,.55],hand:[.15,.50],hip:[.50,.65],knee:[.68,.45],ankle:[.80,.62]},
+    {head:[.28,.30],shoulder:[.35,.40],elbow:[.32,.42],hand:[.28,.38],hip:[.50,.65],knee:[.68,.45],ankle:[.80,.62]}
+  ],
+  plank:[
+    {head:[.10,.28],shoulder:[.22,.33],elbow:[.22,.52],hand:[.22,.68],hip:[.55,.36],knee:[.75,.42],ankle:[.92,.48]},
+    {head:[.10,.30],shoulder:[.22,.35],elbow:[.22,.54],hand:[.22,.70],hip:[.55,.38],knee:[.75,.44],ankle:[.92,.50]}
+  ],
+  jumping_jack:[
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.5,.35],hand:[.5,.48],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]},
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.70,.16],hand:[.82,.04],hip:[.5,.45],knee:[.66,.63],ankle:[.78,.82]}
+  ],
+  bicep_curl:[
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.48,.38],hand:[.46,.55],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]},
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.48,.38],hand:[.60,.26],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]}
+  ],
+  shoulder_press:[
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.62,.25],hand:[.64,.20],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]},
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.68,.16],hand:[.72,.04],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]}
+  ],
+  high_knees:[
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.48,.34],hand:[.46,.46],hip:[.5,.45],knee:[.5,.63],ankle:[.5,.82]},
+    {head:[.5,.10],shoulder:[.5,.22],elbow:[.48,.34],hand:[.46,.46],hip:[.5,.45],knee:[.64,.46],ankle:[.60,.63]}
+  ]
+};
+const ANIM_ORIENTATION = {pushup:'wide', situp:'wide', plank:'wide', jumping_jack:'tall', bicep_curl:'tall', shoulder_press:'tall', high_knees:'tall'};
+function setCanvasOrientation(animKey){
+  const wide = ANIM_ORIENTATION[animKey]==='wide';
+  document.querySelectorAll('.canvas-box').forEach(b=>b.classList.toggle('wide', wide));
+  // side-on exercises (wide boxes) get squeezed too short if kept side-by-side on a narrow
+  // phone screen — stack them vertically instead so each gets the full screen width
+  const wrap = document.getElementById('canvasWrap');
+  if(wrap) wrap.classList.toggle('stacked', wide);
+}
+function animKeyFor(exId){
+  if(HUMAN_FRAMES[exId]) return exId;
+  const cat = EX[exId] ? EX[exId].cat : 'other';
+  if(cat==='situps') return 'situp';
+  return 'pushup';
+}
+function thickSeg(ctx, a, b, r, color){
+  ctx.fillStyle = color;
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len*r, ny=dx/len*r;
+  ctx.beginPath();
+  ctx.moveTo(a.x+nx,a.y+ny); ctx.lineTo(b.x+nx,b.y+ny); ctx.lineTo(b.x-nx,b.y-ny); ctx.lineTo(a.x-nx,a.y-ny);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(a.x,a.y,r,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2); ctx.fill();
+}
+function drawHuman(ctx,W,H,f,color,showFace){
+  ctx.clearRect(0,0,W,H);
+  const P = k=>({x:f[k].x*W, y:f[k].y*H});
+  const head=P('head'), shoulder=P('shoulder'), elbow=P('elbow'), hand=P('hand'), hip=P('hip'), knee=P('knee'), ankle=P('ankle');
+  const rTorso=W*0.085, rArm=W*0.05, rArm2=W*0.045, rLeg=W*0.062, rLeg2=W*0.055;
+  thickSeg(ctx, shoulder, hip, rTorso, color);
+  thickSeg(ctx, hip, knee, rLeg, color);
+  thickSeg(ctx, knee, ankle, rLeg2, color);
+  thickSeg(ctx, shoulder, elbow, rArm, color);
+  thickSeg(ctx, elbow, hand, rArm2, color);
+  const r = W*0.11;
+  if(showFace){
+    ctx.fillStyle='#04140b';
+    ctx.beginPath(); ctx.arc(head.x,head.y,r+W*0.012,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.arc(head.x,head.y,r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#04140b';
+    ctx.beginPath(); ctx.arc(head.x-r*0.32,head.y-r*0.08,r*0.12,0,Math.PI*2); ctx.arc(head.x+r*0.32,head.y-r*0.08,r*0.12,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#04140b'; ctx.lineWidth=r*0.14; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(head.x,head.y+r*0.12,r*0.38,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+  } else {
+    // side-on exercises: a face looking at the viewer doesn't make sense on a sideways body — plain head
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.arc(head.x,head.y,r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle='#ffab40';
+  ctx.beginPath(); ctx.arc(ankle.x,ankle.y,W*0.032,0,Math.PI*2); ctx.fill();
+}
+function drawGrid(ctx,W,H,color){
+  ctx.strokeStyle=color; ctx.globalAlpha=.08; ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=W/8){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<=H;y+=H/8){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.globalAlpha=1;
+}
+function startAnim(canvas, type, color, onFrame){
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const frames = HUMAN_FRAMES[type] || HUMAN_FRAMES.pushup;
+  const showFace = ANIM_ORIENTATION[type] !== 'wide';
+  const CYCLE = 1600 * frames.length/2;
+  let raf, running=true;
+  const t0 = performance.now();
+  function loop(now){
+    if(!running) return;
+    let el = (now-t0) % CYCLE;
+    if(el<0) el += CYCLE; // rAF timestamps can precede a performance.now() taken just before scheduling
+    const segLen = CYCLE/frames.length;
+    const idx = Math.min(frames.length-1, Math.floor(el/segLen));
+    const nextIdx = (idx+1)%frames.length;
+    const localT = (el%segLen)/segLen;
+    const frame = lerpFrame(frames[idx], frames[nextIdx], localT);
+    drawGrid(ctx,W,H,'#00e676');
+    drawHuman(ctx,W,H,frame,color,showFace);
+    if(onFrame) onFrame(idx,localT);
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  return function stop(){ running=false; if(raf) cancelAnimationFrame(raf); };
+}
+
+/* ---------- pose connections for live skeleton ---------- */
+const POSE_CONN = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[28,30],[30,32]];
+function drawLiveSkeleton(ctx,W,H,lm){
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H,'#ffab40');
+  if(!lm) return;
+  ctx.strokeStyle='#ffab40'; ctx.lineWidth=W*0.02;
+  POSE_CONN.forEach(([a,b])=>{
+    if(vis(lm,a)>0.4 && vis(lm,b)>0.4){
+      ctx.beginPath(); ctx.moveTo(lm[a].x*W, lm[a].y*H); ctx.lineTo(lm[b].x*W, lm[b].y*H); ctx.stroke();
+    }
+  });
+  [27,28,29,30].forEach(i=>{
+    if(vis(lm,i)>0.4){ ctx.fillStyle='#ffab40'; ctx.beginPath(); ctx.arc(lm[i].x*W, lm[i].y*H, W*0.025,0,Math.PI*2); ctx.fill(); }
+  });
+  ctx.fillStyle='#fff';
+  for(let i=0;i<33;i++){ if(vis(lm,i)>0.4){ ctx.beginPath(); ctx.arc(lm[i].x*W, lm[i].y*H, W*0.012,0,Math.PI*2); ctx.fill(); } }
+}
+
+/* ---------- max challenge ---------- */
+const CHALLENGE_SEQ = ['pushup_reg','jumping_jack','situp'];
+
+/* ---------- achievements (derived, not stored) ---------- */
+const ACHV_DEFS = [
+  {id:'w1', ic:'🥉', min:1, kind:'workouts'},
+  {id:'w10', ic:'🥈', min:10, kind:'workouts'},
+  {id:'w50', ic:'🥇', min:50, kind:'workouts'},
+  {id:'r100', ic:'💯', min:100, kind:'totalReps'},
+  {id:'r1000', ic:'🔥', min:1000, kind:'totalReps'},
+  {id:'r5000', ic:'⚡', min:5000, kind:'totalReps'},
+  {id:'s10', ic:'🎖', min:10, kind:'stage'},
+  {id:'s100', ic:'🏅', min:100, kind:'stage'},
+  {id:'s500', ic:'🏆', min:500, kind:'stage'},
+  {id:'s1000', ic:'👑', min:1000, kind:'stage'},
+  {id:'streak3', ic:'📆', min:3, kind:'streak'},
+  {id:'streak7', ic:'🌟', min:7, kind:'streak'},
+  {id:'cr5', ic:'🎯', min:5, kind:'challengePr'},
+  {id:'cr20', ic:'🚀', min:20, kind:'challengePr'},
+];
+function computeAchievements(u){
+  return ACHV_DEFS.map(a=>{
+    let val = a.kind==='workouts'?u.stats.workouts : a.kind==='totalReps'?u.stats.totalReps : a.kind==='stage'?u.stage : a.kind==='streak'?u.streak : u.challengePr;
+    return {...a, on: val>=a.min};
+  });
+}
+
+/* ---------- app state ---------- */
+let curTab='tabHome';
+let mpPose=null, mpCamera=null, stream=null;
+let curLandmarks=null;
+let workout=null; // {stage,sets,exercises:[{id,reps}]}
+let wIdxEx=0, wIdxSet=0, wReps=0, wDetector=null, wStopDemo=null;
+let inMaxChallenge=false, mcSeqIdx=0, mcRounds=0;
+let overrideStage=null;
+const APP_URL = location.origin + location.pathname;
+
+function $(id){ return document.getElementById(id); }
+
+function initSelectors(){
+  fillSelect($('authCountry'), COUNTRIES, c=>c[0], c=>`${c[1]} ${c[2]}`);
+  fillSelect($('authLang'), Object.keys(LANGS), k=>k, k=>LANGS[k]);
+  fillSelect($('setCountry'), COUNTRIES, c=>c[0], c=>`${c[1]} ${c[2]}`);
+  fillSelect($('setLang'), Object.keys(LANGS), k=>k, k=>LANGS[k]);
+  fillSelect($('grpEmojiIn'), ['🏋️','💪','🔥','⚡','🏆','🎯','🚴','🏃'], e=>e, e=>e);
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  $('hStage').textContent = CUR_USER.stage;
+  $('hReps').textContent = CUR_USER.stats.totalReps;
+  $('hStreak').textContent = CUR_USER.streak;
+  $('hXp').textContent = CUR_USER.xp;
+  const db = loadDB();
+  const top = Object.values(db.users).sort((a,b)=>b.stage-a.stage).slice(0,5);
+  $('homeLB').innerHTML = top.map((u,i)=>`
+    <div class="lb-row"><span class="lb-rank top${i+1}">${i+1}</span>
+      <span class="flag">${countryFlag(u.country)}</span>
+      <span class="lb-name">${escapeHtml(u.username)}</span>
+      <span class="lb-val">${tr(CUR_USER.lang,'stage')} ${u.stage}</span></div>`).join('') || '<div style="color:var(--text2);font-size:13px;">אין עדיין משתמשים</div>';
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- workout ---------- */
+function renderWorkoutIdle(){
+  $('wActive').classList.add('hidden');
+  $('wDone').classList.add('hidden');
+  $('wIdle').classList.remove('hidden');
+  const stage = overrideStage!=null ? overrideStage : (CUR_USER.isAdmin ? Number($('adminStageRange').value||CUR_USER.stage) : CUR_USER.stage);
+  $('wStageNum').textContent = stage;
+  workout = buildWorkout(stage);
+  $('wExList').innerHTML = workout.exercises.map(e=>`<span class="ex-chip">${EX[e.id].name} · ${e.reps}×${workout.sets}</span>`).join('');
+  const picker = $('adminStagePicker');
+  if(CUR_USER.isAdmin){
+    picker.classList.remove('hidden');
+    $('adminStageRange').value = CUR_USER.stage;
+    $('adminStageVal').textContent = CUR_USER.stage;
+  } else {
+    picker.classList.add('hidden');
+  }
+}
+function startWorkoutSession(){
+  wIdxEx=0; wIdxSet=0; wReps=0;
+  $('wIdle').classList.add('hidden');
+  $('wDone').classList.add('hidden');
+  $('wActive').classList.remove('hidden');
+  loadExercise();
+  ensureCamera();
+}
+function resizeCanvas(canvas){
+  const rect = canvas.getBoundingClientRect();
+  if(rect.width<1 || rect.height<1) return;
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const w = Math.round(rect.width*dpr), h = Math.round(rect.height*dpr);
+  if(canvas.width!==w || canvas.height!==h){ canvas.width=w; canvas.height=h; }
+}
+function resizeWorkoutCanvases(){
+  resizeCanvas($('demoCanvas'));
+  resizeCanvas($('liveCanvas'));
+}
+function loadExercise(){
+  const ex = workout.exercises[wIdxEx];
+  wDetector = makeDetector(ex.id);
+  configureSitupControls();
+  wReps=0;
+  $('curExName').textContent = EX[ex.id].name;
+  $('repTarget').textContent = ex.id==='plank' ? ex.reps+'s' : ex.reps;
+  $('repNum').textContent = 0;
+  $('exHowto').innerHTML = `<b>${EX[ex.id].name}:</b> ${EX[ex.id].howto||''}`;
+  renderSetDots();
+  if(wStopDemo) wStopDemo();
+  setCanvasOrientation(animKeyFor(ex.id));
+  resizeWorkoutCanvases();
+  wStopDemo = startAnim($('demoCanvas'), animKeyFor(ex.id), '#00e676');
+}
+function renderSetDots(){
+  const dots=[];
+  for(let i=0;i<workout.sets;i++){
+    let cls='set-dot';
+    if(i<wIdxSet) cls+=' done'; else if(i===wIdxSet) cls+=' cur';
+    dots.push(`<span class="${cls}"></span>`);
+  }
+  $('setDots').innerHTML = dots.join('');
+}
+function onRepCounted(){
+  const ex = workout.exercises[wIdxEx];
+  wReps++;
+  $('repNum').textContent = wReps;
+  CUR_USER.stats.totalReps++;
+  CUR_USER.xp += 2;
+  const cat = EX[ex.id].cat;
+  if(cat==='pushups') CUR_USER.stats.pushups++;
+  else if(cat==='squats') CUR_USER.stats.squats++;
+  else if(cat==='situps') CUR_USER.stats.situps++;
+  else CUR_USER.stats.other++;
+  persistCurUser();
+  if(wReps>=ex.reps){
+    wIdxSet++;
+    if(wIdxSet>=workout.sets){
+      wIdxEx++;
+      wIdxSet=0;
+      if(wIdxEx>=workout.exercises.length){ finishWorkout(); return; }
+    }
+    loadExercise();
+  }
+}
+function finishWorkout(){
+  stopCamera();
+  if(wStopDemo){ wStopDemo(); wStopDemo=null; }
+  $('wActive').classList.add('hidden');
+  $('wDone').classList.remove('hidden');
+  CUR_USER.stats.workouts++;
+  const today = new Date().toDateString();
+  if(CUR_USER.lastWorkoutDate !== today){
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    CUR_USER.streak = (CUR_USER.lastWorkoutDate===yesterday) ? CUR_USER.streak+1 : 1;
+    CUR_USER.lastWorkoutDate = today;
+  }
+  if(!CUR_USER.isAdmin && workout.stage===CUR_USER.stage && CUR_USER.stage<1000){ CUR_USER.stage++; }
+  CUR_USER.xp += 20;
+  persistCurUser();
+  overrideStage = null;
+}
+function stopWorkoutEarly(){
+  stopCamera();
+  if(wStopDemo){ wStopDemo(); wStopDemo=null; }
+  overrideStage = null;
+  renderWorkoutIdle();
+}
+
+/* ---------- camera / mediapipe ---------- */
+function camMsg(html, retry){
+  const m=$('workoutMsg');
+  m.innerHTML=html + (retry?'<br><button id="btnCamRetry" class="big-btn" style="margin-top:6px;padding:8px 14px;font-size:14px">📷 נסו שוב / אפשרו מצלמה</button>':'');
+  const b=$('btnCamRetry'); if(b) b.onclick=()=>{ m.textContent=''; ensureCamera(); };
+}
+function camErrorText(e){
+  const n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError'){
+    let t='אין הרשאה למצלמה.<br>ב-Chrome: לחצו על סמל המנעול/הגדרות ליד שורת הכתובת ← הרשאות ← מצלמה ← אפשר, ואז לחצו "נסו שוב".<br>אם אתם בהגדרות האתר ב-Chrome: ⋮ ← הגדרות ← הגדרות אתר ← מצלמה.';
+    try{ if(window.top!==window.self) t+='<br><b>האפליקציה נפתחת בתוך מסגרת (iframe) שחוסמת מצלמה.</b> פתחו אותה ישירות בלשונית חדשה של Chrome (כתובת https).'; }catch(x){ t+='<br><b>האפליקציה נפתחת בתוך מסגרת שחוסמת מצלמה.</b> פתחו אותה ישירות ב-Chrome.'; }
+    return t;
+  }
+  if(n==='NotFoundError'||n==='DevicesNotFoundError'||n==='OverconstrainedError') return 'לא נמצאה מצלמה במכשיר.';
+  if(n==='NotReadableError'||n==='TrackStartError') return 'המצלמה בשימוש באפליקציה אחרת. סגרו אותה ונסו שוב.';
+  return 'לא ניתן לגשת למצלמה: ' + (e&&e.message?e.message:e);
+}
+async function openCamStream(){
+  const tries=[
+    {video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},aspectRatio:{ideal:4/3},zoom:{ideal:0.5}},audio:false},
+    {video:{facingMode:{ideal:'user'},width:{ideal:900},height:{ideal:600}},audio:false},
+    {video:{facingMode:'user'},audio:false},
+    {video:true,audio:false}
+  ];
+  let last;
+  for(const c of tries){
+    try{ return await navigator.mediaDevices.getUserMedia(c); }
+    catch(e){ last=e; if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||e.name==='PermissionDeniedError')) throw e; }
+  }
+  throw last;
+}
+let camBusy=false;
+async function ensureCamera(){
+  const video = $('camVideo');
+  if(mpCamera||camBusy) return;
+  if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    camMsg('המצלמה זמינה רק בדף מאובטח (https). פתחו את האפליקציה דרך קישור https ישירות ב-Chrome, לא מקובץ מקומי או מהודעה.', true);
+    return;
+  }
+  camBusy=true;
+  try{
+    // permission request first, straight from the user's tap, before loading the AI engine
+    stream = await openCamStream();
+    video.srcObject = stream;
+    video.muted=true; video.setAttribute('playsinline','');
+    await video.play().catch(()=>{});
+    if(typeof Pose==='undefined'){
+      camMsg('המצלמה פועלת, אבל לא ניתן לטעון את מנוע ה-AI (בדקו חיבור אינטרנט)', true);
+      stream.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null;
+      return;
+    }
+    mpPose = new Pose({locateFile:(f)=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`});
+    mpPose.setOptions({modelComplexity:1, smoothLandmarks:true, minDetectionConfidence:0.4, minTrackingConfidence:0.4});
+    mpPose.onResults(onPoseResults);
+    let alive=true, sending=false;
+    const loop=async()=>{
+      if(!alive) return;
+      if(!sending && video.readyState>=2 && mpPose){
+        sending=true;
+        try{ await mpPose.send({image:video}); }catch(e){}
+        sending=false;
+      }
+      if(video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop); else requestAnimationFrame(loop);
+    };
+    mpCamera={stop:()=>{alive=false;}};
+    loop();
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{ stopCamera(); camMsg('המצלמה נותקה.', true); });
+    try{
+      const track = stream.getVideoTracks()[0];
+      if(track && track.getCapabilities){
+        const caps = track.getCapabilities();
+        if(caps.zoom && caps.zoom.min!=null && caps.zoom.min<caps.zoom.max){
+          await track.applyConstraints({advanced:[{zoom:caps.zoom.min}]});
+        }
+      }
+    }catch(zoomErr){}
+    try{
+      const fitBox=()=>{ const vw=video.videoWidth, vh=video.videoHeight; if(vw&&vh){ const b=video.parentElement; b.style.aspectRatio=vw+'/'+vh; b.classList.remove('wide'); resizeCanvas($('liveCanvas')); } };
+      video.addEventListener('loadedmetadata',fitBox); video.addEventListener('resize',fitBox); fitBox();
+    }catch(e){}
+    $('workoutMsg').textContent='';
+  }catch(e){
+    stopCamera();
+    camMsg(camErrorText(e), true);
+  }finally{ camBusy=false; }
+}
+function stopCamera(){
+  try{ if(mpCamera){ mpCamera.stop(); } }catch(e){}
+  try{ if(stream){ stream.getTracks().forEach(t=>t.stop()); } }catch(e){}
+  stream=null;
+  try{ const v=$('camVideo'); if(v) v.srcObject=null; }catch(e){}
+  mpCamera=null; mpPose=null; curLandmarks=null; smLm=null;
+}
+let smLm=null, lastGoodT=0;
+const HOLD_MS=800;
+function smoothLm(raw, now){
+  if(!smLm){ smLm=raw.map(p=>({x:p.x,y:p.y,z:p.z||0,visibility:p.visibility||0})); return smLm; }
+  for(let i=0;i<raw.length;i++){
+    const p=raw[i], q=smLm[i], v=p.visibility||0;
+    const a = v>0.5 ? 0.55 : (v>0.2 ? 0.3 : 0);   // trust confident points more, ignore junk
+    q.x+= (p.x-q.x)*a; q.y+= (p.y-q.y)*a; q.visibility = q.visibility*0.5 + v*0.5;
+  }
+  return smLm;
+}
+function onPoseResults(results){
+  const nowT = performance.now();
+  const rawLm = results.poseLandmarks || null;
+  if(rawLm && rawLm.filter(p=>p.visibility>0.25).length>=3){
+    curLandmarks = smoothLm(rawLm, nowT); lastGoodT = nowT;
+  } else if(smLm && nowT-lastGoodT<HOLD_MS){
+    curLandmarks = smLm;      // brief loss / camera shake: keep last pose, keep state
+  } else {
+    curLandmarks = null; smLm = null;
+  }
+  const liveCanvas = $('liveCanvas');
+  drawLiveSkeleton(liveCanvas.getContext('2d'), liveCanvas.width, liveCanvas.height, curLandmarks);
+  if(wDetector instanceof SitupDetector && workout && (!rawLm || rawLm.filter(p=>p.visibility>0.25).length<3)){ wDetector.pause(nowT,'המעקב אבד לרגע. הספירה מושהית'); $('workoutMsg').textContent=wDetector.msg; return; }
+  if(!curLandmarks || !workout) return;
+  const livePts = curLandmarks.filter(p=>p.visibility>0.2).length;
+  if(livePts<3) return;
+  const now = performance.now();
+  if(inMaxChallenge){
+    handleChallengeFrame(wDetector instanceof SitupDetector ? rawLm : curLandmarks, now, wDetector instanceof SitupDetector ? {worldLandmarks:results.poseWorldLandmarks} : {});
+    return;
+  }
+  if(!wDetector) return;
+  const counted = wDetector.update(wDetector instanceof SitupDetector ? rawLm : curLandmarks, now, wDetector instanceof SitupDetector ? {worldLandmarks:results.poseWorldLandmarks} : {});
+  $('workoutMsg').textContent = wDetector.msg || '';
+  if(wDetector instanceof SitupDetector) renderSitupDebug(wDetector);
+  if(counted) onRepCounted();
+}
+
+/* ---------- leaderboard / sidebar ---------- */
+const SB_TABS = ['world','national','challenge','stages'];
+let curSb='world';
+function sbLabel(id){
+  const lang = CUR_USER.lang;
+  if(id==='world'){
+    let s = tr(lang,'world').replace(/^[^\p{L}\p{N}]+/u,'');
+    s = s.split(/\s+—/)[0];
+    return s.trim();
+  }
+  if(id==='national') return tr(lang,'national');
+  if(id==='challenge') return tr(lang,'challenge');
+  if(id==='stages') return tr(lang,'stagesTab');
+  return id;
+}
+function renderBoard(){
+  $('sbTabs').innerHTML = SB_TABS.map(id=>`<button class="sbtab ${id===curSb?'active':''}" data-sb="${id}">${sbLabel(id)}</button>`).join('');
+  $('sbTabs').querySelectorAll('.sbtab').forEach(b=>b.onclick=()=>{ curSb=b.dataset.sb; renderBoard(); });
+  const db = loadDB();
+  const users = Object.values(db.users);
+  const lang = CUR_USER.lang;
+  let html='';
+  if(curSb==='world' || curSb==='national'){
+    let list = users.slice();
+    if(curSb==='national') list = list.filter(u=>u.country===CUR_USER.country);
+    list.sort((a,b)=>b.stage-a.stage || b.xp-a.xp);
+    html = '<div class="card">' + (list.slice(0,50).map((u,i)=>`
+      <div class="lb-row"><span class="lb-rank top${i+1}">${i+1}</span>
+        <span class="flag">${countryFlag(u.country)}</span>
+        <span class="lb-name">${escapeHtml(u.username)}</span>
+        <span class="lb-val">${tr(lang,'stage')} ${u.stage}</span></div>`).join('') || `<div style="color:var(--text2);">${tr(lang,'noRecords')}</div>`) + '</div>';
+  } else if(curSb==='challenge'){
+    let list = users.filter(u=>u.challengePr>0).sort((a,b)=>b.challengePr-a.challengePr);
+    html = '<div class="card"><h3>🎯 '+tr(lang,'challengeBtn').replace('⚔️ ','')+'</h3>' + (list.slice(0,50).map((u,i)=>`
+      <div class="lb-row"><span class="lb-rank top${i+1}">${i+1}</span>
+        <span class="flag">${countryFlag(u.country)}</span>
+        <span class="lb-name">${escapeHtml(u.username)}</span>
+        <span class="lb-val">${u.challengePr}</span></div>`).join('') || `<div style="color:var(--text2);">${tr(lang,'noRecords')}</div>`);
+    html += `</div><button class="big-btn" id="btnStartChallenge">${tr(lang,'challengeBtn')}</button>`;
+  } else if(curSb==='stages'){
+    html = renderStagesPath();
+  }
+  $('sbContent').innerHTML = html;
+  const b = $('btnStartChallenge'); if(b) b.onclick = startMaxChallenge;
+  if(curSb==='stages'){
+    const wrap = $('stagePathWrap');
+    if(wrap){
+      wrap.onclick = (e)=>{
+        const node = e.target.closest('.stage-node');
+        if(node) openStageDetail(Number(node.dataset.stage));
+      };
+      const curNode = wrap.querySelector('.stage-node.cur');
+      if(curNode) curNode.scrollIntoView({block:'center', inline:'center'});
+    }
+  }
+}
+
+/* ---------- stages path + detail modal ---------- */
+const STAGE_ROW_SIZE = 5;   // stages per horizontal row
+const STAGE_ROW_H = 90;     // px between row centers
+const STAGE_XPOS = [12,31,50,69,88]; // percent, left-to-right slots in a row
+function stageAccessLevel(stageNum){
+  if(CUR_USER.isAdmin) return 'admin';
+  if(stageNum<=CUR_USER.stage) return 'passed';
+  if(stageNum<=CUR_USER.stage+10) return 'near';
+  return 'far';
+}
+function renderStagesPath(){
+  const total=1000;
+  const rows = Math.ceil(total/STAGE_ROW_SIZE);
+  const totalH = rows*STAGE_ROW_H;
+  const lang = CUR_USER.lang;
+  let bars='', connectors='', nodes='';
+  for(let r=0;r<rows;r++){
+    const rowCenterY = r*STAGE_ROW_H + STAGE_ROW_H/2;
+    const lastStageInRow = Math.min(total, (r+1)*STAGE_ROW_SIZE);
+    const rowDone = lastStageInRow<=CUR_USER.stage;
+    bars += `<div class="stage-row-bar ${rowDone?'done':''}" style="bottom:${rowCenterY-2}px; left:${STAGE_XPOS[0]}%; right:${100-STAGE_XPOS[4]}%;"></div>`;
+    if(r<rows-1){
+      const connX = (r%2===0) ? STAGE_XPOS[4] : STAGE_XPOS[0];
+      const nextStageFirst = (r+1)*STAGE_ROW_SIZE+1;
+      const connDone = nextStageFirst<=CUR_USER.stage;
+      connectors += `<div class="stage-connector ${connDone?'done':''}" style="bottom:${rowCenterY}px; left:${connX}%; height:${STAGE_ROW_H}px;"></div>`;
+    }
+  }
+  for(let i=1;i<=total;i++){
+    const r = Math.floor((i-1)/STAGE_ROW_SIZE);
+    const p = (i-1)%STAGE_ROW_SIZE;
+    const dir = (r%2===0) ? p : (STAGE_ROW_SIZE-1-p);
+    const x = STAGE_XPOS[dir];
+    const bottom = r*STAGE_ROW_H + STAGE_ROW_H/2;
+    const lvl = stageAccessLevel(i);
+    let cls='stage-node';
+    if(i===CUR_USER.stage) cls+=' cur';
+    else if(i<CUR_USER.stage) cls+=' passed';
+    else if(lvl==='near'||lvl==='admin') cls+=' near';
+    else cls+=' far';
+    const label = (lvl==='far') ? '🔒' : i;
+    nodes += `<div class="${cls}" style="bottom:${bottom}px; left:${x}%;" data-stage="${i}">${label}</div>`;
+  }
+  return `<div class="card stage-progress-head"><div><b>${tr(lang,'yourStage')}:</b> ${CUR_USER.stage} / 1000</div></div>
+    <div class="stage-path-wrap" id="stagePathWrap" style="height:${totalH}px;">
+      ${bars}${connectors}${nodes}
+    </div>`;
+}
+function openStageDetail(stageNum){
+  const lvl = stageAccessLevel(stageNum);
+  const lang = CUR_USER.lang;
+  $('stageModalTitle').textContent = tr(lang,'stage')+' '+stageNum;
+  if(lvl==='far'){
+    $('stageModalBody').innerHTML = `<div style="text-align:center; padding:16px 0; font-size:40px;">🔒</div>
+      <div style="text-align:center; color:var(--text2);">${tr(lang,'lockedNear')}</div>`;
+    $('stageModal').classList.remove('hidden');
+    return;
+  }
+  const wk = buildWorkout(stageNum);
+  const exList = wk.exercises.map(e=>`<div class="exrow"><span>${EX[e.id].name}</span><span>${e.reps} × ${wk.sets} ${tr(lang,'sets')}</span></div>`).join('');
+  let action='';
+  if(lvl==='admin' || lvl==='passed'){
+    const label = (stageNum<CUR_USER.stage || lvl==='admin') ? tr(lang,'redo') : tr(lang,'start');
+    action = `<button class="big-btn" id="btnStageGo">${label}</button>`;
+  } else if(lvl==='near'){
+    action = `<div style="text-align:center; color:var(--warn); margin-top:10px;">${tr(lang,'lockedNear')}</div>`;
+  }
+  $('stageModalBody').innerHTML = `<div class="card" style="margin-bottom:0;">${exList}</div>${action}`;
+  $('stageModal').classList.remove('hidden');
+  const goBtn = $('btnStageGo');
+  if(goBtn) goBtn.onclick = ()=>{ closeStageModal(); overrideStage=stageNum; switchTab('tabWorkout'); };
+}
+function closeStageModal(){ $('stageModal').classList.add('hidden'); }
+
+/* ---------- max challenge flow ---------- */
+function startMaxChallenge(){
+  inMaxChallenge = true; mcSeqIdx=0; mcRounds=0;
+  switchTab('tabWorkout');
+  $('wIdle').classList.add('hidden');
+  $('wDone').classList.add('hidden');
+  $('wActive').classList.remove('hidden');
+  $('curExName').textContent = '⚔️ אתגר מקסימום: ' + EX[CHALLENGE_SEQ[0]].name;
+  $('exHowto').innerHTML = `<b>${EX[CHALLENGE_SEQ[0]].name}:</b> ${EX[CHALLENGE_SEQ[0]].howto||''}`;
+  $('repTarget').textContent = '∞';
+  $('repNum').textContent = 0;
+  $('setDots').innerHTML = '';
+  wDetector = makeDetector(CHALLENGE_SEQ[0]);
+  configureSitupControls();
+  if(wStopDemo) wStopDemo();
+  setCanvasOrientation(animKeyFor(CHALLENGE_SEQ[0]));
+  resizeWorkoutCanvases();
+  wStopDemo = startAnim($('demoCanvas'), animKeyFor(CHALLENGE_SEQ[0]), '#00e676');
+  ensureCamera();
+}
+function handleChallengeFrame(lm, now, context={}){
+  const exId = CHALLENGE_SEQ[mcSeqIdx];
+  const counted = wDetector.update(lm, now, context);
+  $('workoutMsg').textContent = wDetector.msg || '';
+  if(counted){
+    mcSeqIdx++;
+    if(mcSeqIdx>=CHALLENGE_SEQ.length){
+      mcSeqIdx=0; mcRounds++;
+      $('repNum').textContent = mcRounds;
+    }
+    const nextId = CHALLENGE_SEQ[mcSeqIdx];
+    wDetector = makeDetector(nextId);
+  configureSitupControls();
+    $('curExName').textContent = '⚔️ אתגר מקסימום: ' + EX[nextId].name;
+    $('exHowto').innerHTML = `<b>${EX[nextId].name}:</b> ${EX[nextId].howto||''}`;
+    if(wStopDemo) wStopDemo();
+    setCanvasOrientation(animKeyFor(nextId));
+    resizeWorkoutCanvases();
+    wStopDemo = startAnim($('demoCanvas'), animKeyFor(nextId), '#00e676');
+  }
+}
+function endMaxChallenge(){
+  inMaxChallenge=false;
+  stopCamera();
+  if(wStopDemo){ wStopDemo(); wStopDemo=null; }
+  if(mcRounds > CUR_USER.challengePr){ CUR_USER.challengePr = mcRounds; persistCurUser(); }
+  renderWorkoutIdle();
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+  $('pName').textContent = CUR_USER.username;
+  $('pFlag').textContent = countryFlag(CUR_USER.country);
+  $('pCountry').textContent = countryName(CUR_USER.country);
+  $('pStage').textContent = CUR_USER.stage;
+  $('pReps').textContent = CUR_USER.stats.totalReps;
+  const achv = computeAchievements(CUR_USER);
+  $('achvGrid').innerHTML = achv.map(a=>`<div class="achv ${a.on?'on':''}">${a.ic}<span class="an">${a.min}</span></div>`).join('');
+}
+function shareWhatsApp(){
+  const text = `💪 אני בשלב ${CUR_USER.stage}/1000 ב-FitQuest! סה"כ ${CUR_USER.stats.totalReps} חזרות. בואו להתחרות!\n${APP_URL}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+}
+
+/* ---------- groups ---------- */
+function genGroupId(){ return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function genRandomCode(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+function renderGroup(){
+  const gdb = loadGrp();
+  const gid = CUR_USER.groupId;
+  if(gid && gdb.groups[gid]){
+    $('grpNone').classList.add('hidden');
+    $('grpHas').classList.remove('hidden');
+    const g = gdb.groups[gid];
+    $('gEmoji').textContent = g.emoji;
+    $('gName').textContent = g.name;
+    $('gCode').textContent = g.code;
+    const db = loadDB();
+    $('gMembers').innerHTML = g.members.map(mkey=>{
+      const u = db.users[mkey];
+      return `<div class="lb-row"><span class="flag">${countryFlag(u?u.country:'IL')}</span><span class="lb-name">${escapeHtml(u?u.username:mkey)}</span><span class="lb-val">שלב ${u?u.stage:'-'}</span></div>`;
+    }).join('');
+  } else {
+    $('grpNone').classList.remove('hidden');
+    $('grpHas').classList.add('hidden');
+    if(!$('grpCodeCreateIn').value) $('grpCodeCreateIn').value = genRandomCode();
+  }
+}
+function createGroup(){
+  const name = $('grpNameIn').value.trim();
+  if(!name) return;
+  const emoji = $('grpEmojiIn').value;
+  let code = $('grpCodeCreateIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code) code = genRandomCode();
+  const gdb = loadGrp();
+  if(Object.values(gdb.groups).some(g=>g.code===code)){
+    alert('הקוד הזה כבר תפוס, בחרו קוד אחר');
+    return;
+  }
+  const id = genGroupId();
+  gdb.groups[id] = {name, emoji, code, owner:CUR_KEY, members:[CUR_KEY]};
+  saveGrp(gdb);
+  CUR_USER.groupId = id;
+  persistCurUser();
+  $('grpCodeCreateIn').value = '';
+  renderGroup();
+}
+function joinGroupByCode(code){
+  code = (code||'').trim().toUpperCase();
+  if(!code) return null;
+  const gdb = loadGrp();
+  const entry = Object.entries(gdb.groups).find(([id,g])=>g.code===code);
+  if(!entry) return null;
+  const [id,g] = entry;
+  if(!g.members.includes(CUR_KEY)) g.members.push(CUR_KEY);
+  saveGrp(gdb);
+  CUR_USER.groupId = id;
+  persistCurUser();
+  return g;
+}
+function joinGroup(){
+  const g = joinGroupByCode($('grpCodeIn').value);
+  if(!g){ alert('קוד לא נמצא'); return; }
+  renderGroup();
+}
+function leaveGroup(){
+  const gdb = loadGrp();
+  const gid = CUR_USER.groupId;
+  if(gid && gdb.groups[gid]){
+    gdb.groups[gid].members = gdb.groups[gid].members.filter(m=>m!==CUR_KEY);
+    saveGrp(gdb);
+  }
+  CUR_USER.groupId = null;
+  persistCurUser();
+  renderGroup();
+}
+function shareGroup(){
+  const gdb = loadGrp();
+  const g = gdb.groups[CUR_USER.groupId];
+  if(!g) return;
+  const link = APP_URL + '?join=' + g.code;
+  const text = `${g.emoji} הצטרפו לקבוצה "${g.name}" שלי ב-FitQuest!\n${link}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+}
+
+/* ---------- admin panel ---------- */
+function renderAdminList(filter){
+  const db = loadDB();
+  filter = (filter||'').toLowerCase();
+  const users = Object.entries(db.users).filter(([k,u])=>u.username.toLowerCase().includes(filter) || (u.country||'').toLowerCase().includes(filter));
+  $('adminList').innerHTML = users.map(([k,u])=>`
+    <div class="admin-row">
+      <span class="flag">${countryFlag(u.country)}</span>
+      <input data-key="${escapeHtml(k)}" value="${escapeHtml(u.username)}">
+      <span class="tag">שלב ${u.stage}</span>
+      <button class="btn btn-sm btn-g" data-save="${escapeHtml(k)}">שמור</button>
+    </div>`).join('');
+  $('adminList').querySelectorAll('[data-save]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const key = btn.getAttribute('data-save');
+      const input = $('adminList').querySelector(`input[data-key="${CSS.escape(key)}"]`);
+      renameUser(key, input.value.trim());
+      renderAdminList($('adminSearch').value);
+    };
+  });
+}
+function renameUser(oldKey, newName){
+  if(!newName) return;
+  const db = loadDB();
+  const newLower = newName.toLowerCase();
+  const clash = Object.keys(db.users).find(k=>k!==oldKey && k.toLowerCase()===newLower);
+  if(clash){ alert('השם כבר תפוס'); return; }
+  const rec = db.users[oldKey];
+  rec.username = newName;
+  delete db.users[oldKey];
+  db.users[newName] = rec;
+  saveDB(db);
+  if(CUR_KEY===oldKey){ CUR_KEY=newName; CUR_USER=rec; saveSess({username:newName}); }
+}
+
+/* ---------- tabs / nav ---------- */
+function switchTab(tab){
+  curTab = tab;
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  $(tab).classList.remove('hidden');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  if(tab==='tabHome') renderHome();
+  if(tab==='tabWorkout') renderWorkoutIdle();
+  if(tab==='tabBoard') renderBoard();
+  if(tab==='tabProfile') renderProfile();
+  if(tab==='tabGroup') renderGroup();
+}
+
+/* ---------- boot ---------- */
+let PENDING_JOIN_CODE = null;
+function enterApp(){
+  const db = loadDB();
+  CUR_KEY = loadSess().username;
+  CUR_USER = db.users[CUR_KEY];
+  $('authScreen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  applyLang(CUR_USER.lang || 'he');
+  $('setLang').value = CUR_USER.lang || 'he';
+  $('setCountry').value = CUR_USER.country || 'IL';
+  $('btnOpenAdmin').classList.toggle('hidden', !CUR_USER.isAdmin);
+  let joined = null;
+  if(PENDING_JOIN_CODE){
+    joined = joinGroupByCode(PENDING_JOIN_CODE);
+    PENDING_JOIN_CODE = null;
+    history.replaceState(null, '', location.pathname);
+  }
+  switchTab(joined ? 'tabGroup' : 'tabHome');
+}
+
+function wireEvents(){
+  let resizeT;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(resizeT);
+    resizeT = setTimeout(()=>{
+      if(curTab==='tabWorkout' && !$('wActive').classList.contains('hidden')){
+        resizeWorkoutCanvases();
+        const exId = inMaxChallenge ? CHALLENGE_SEQ[mcSeqIdx] : (workout && workout.exercises[wIdxEx].id);
+        if(exId){
+          if(wStopDemo) wStopDemo();
+          wStopDemo = startAnim($('demoCanvas'), animKeyFor(exId), '#00e676');
+        }
+      }
+    }, 250);
+  });
+  let mode='login';
+  $('authToggle').onclick = ()=>{
+    mode = mode==='login' ? 'register' : 'login';
+    $('regExtra').classList.toggle('hidden', mode==='login');
+    $('authSubmit').textContent = tr('he', mode==='login'?'loginBtn':'registerBtn');
+    $('authToggle').textContent = tr('he', mode==='login'?'toRegister':'toLogin');
+    $('authMsg').textContent='';
+  };
+  $('authSubmit').onclick = ()=>{
+    const name=$('authUser').value, pass=$('authPass').value;
+    let err;
+    if(mode==='login') err = doLogin(name,pass);
+    else err = doRegister(name,pass,$('authCountry').value,$('authLang').value);
+    if(err){ $('authMsg').textContent = err; return; }
+    enterApp();
+  };
+  document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>{ overrideStage=null; switchTab(b.dataset.tab); });
+  $('btnStartWorkout').onclick = ()=>{ overrideStage=null; switchTab('tabWorkout'); };
+  $('btnBeginSet').onclick = startWorkoutSession;
+  $('btnStopWorkout').onclick = ()=>{ if(inMaxChallenge) endMaxChallenge(); else stopWorkoutEarly(); };
+  $('btnBackHome').onclick = ()=>switchTab('tabHome');
+  $('adminStageRange').oninput = (e)=>{ $('adminStageVal').textContent = e.target.value; $('wStageNum').textContent=e.target.value; workout=buildWorkout(Number(e.target.value)); $('wExList').innerHTML = workout.exercises.map(x=>`<span class="ex-chip">${EX[x.id].name} · ${x.reps}×${workout.sets}</span>`).join(''); };
+
+  $('btnSettingsHome').onclick = openSettings;
+  $('btnSettingsProfile').onclick = openSettings;
+  $('btnCloseSettings').onclick = ()=>$('settingsModal').classList.add('hidden');
+  $('setLang').onchange = (e)=>{ CUR_USER.lang=e.target.value; persistCurUser(); applyLang(e.target.value); switchTab(curTab); };
+  $('setCountry').onchange = (e)=>{ CUR_USER.country=e.target.value; persistCurUser(); };
+  $('btnLogout').onclick = doLogout;
+  $('btnLogout2').onclick = doLogout;
+  $('btnOpenAdmin').onclick = ()=>{ $('settingsModal').classList.add('hidden'); $('adminModal').classList.remove('hidden'); renderAdminList(''); };
+  $('btnCloseAdmin').onclick = ()=>$('adminModal').classList.add('hidden');
+  $('adminSearch').oninput = (e)=>renderAdminList(e.target.value);
+
+  $('btnShareWA').onclick = shareWhatsApp;
+  $('btnCreateGrp').onclick = createGroup;
+  $('btnJoinGrp').onclick = joinGroup;
+  $('btnLeaveGrp').onclick = leaveGroup;
+  $('btnShareGrp').onclick = shareGroup;
+  $('btnCloseStage').onclick = closeStageModal;
+}
+function openSettings(){ $('settingsModal').classList.remove('hidden'); }
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  ensureSeed();
+  initSelectors();
+  wireEvents();
+  const params = new URLSearchParams(location.search);
+  if(params.get('join')) PENDING_JOIN_CODE = params.get('join').toUpperCase();
+  const sess = loadSess();
+  if(sess && sess.username){
+    const db = loadDB();
+    if(db.users[sess.username]) enterApp();
+  }
+});
+</script>
+
+</body>
+</html>
