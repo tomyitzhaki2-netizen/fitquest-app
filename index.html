@@ -15,7 +15,7 @@
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
 html,body{background:var(--bg); color:var(--text); font-family:-apple-system,'Segoe UI',Arial,sans-serif; height:100%;}
 body{display:flex; justify-content:center;}
-#root{width:100%; max-width:var(--maxw); min-height:100vh; background:var(--bg); position:relative; display:flex; flex-direction:column;}
+#root{width:100%; max-width:var(--maxw); min-height:100cqh; background:var(--bg); position:relative; display:flex; flex-direction:column;}
 .hidden{display:none !important;}
 button{font-family:inherit; cursor:pointer; border:none; outline:none;}
 input,select{font-family:inherit; outline:none;}
@@ -40,7 +40,7 @@ input,select{font-family:inherit; outline:none;}
 #authMsg{color:var(--red); font-size:13px; text-align:center; min-height:16px;}
 
 /* ---------- APP SHELL ---------- */
-#app{flex:1; display:flex; flex-direction:column; min-height:100vh;}
+#app{flex:1; display:flex; flex-direction:column; min-height:100cqh;}
 .topbar{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 10px; }
 .topbar .brand{font-size:20px; font-weight:800; color:var(--g);}
 .iconbtn{width:38px; height:38px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--text);}
@@ -78,6 +78,15 @@ input,select{font-family:inherit; outline:none;}
 .navbtn{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; color:var(--text2); font-size:10px; padding:4px 0;}
 .navbtn .ic{font-size:20px;}
 .navbtn.active{color:var(--g);}
+.navbtn[data-tab="tabTest"]:focus-visible,.test-ex:focus-visible{outline:2px solid var(--g);outline-offset:-2px;}
+#tabTest{height:100cqh;max-height:100cqh;scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom));}
+.navbtn[data-tab="tabTest"] .ic{height:23px;display:grid;place-items:center;}
+.test-note{color:var(--text2);font-size:13px;line-height:1.4;margin:0 0 12px;}
+.test-list{display:grid;gap:6px;}
+.test-ex{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;padding:8px 12px;text-align:start;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:14px;font-weight:700;}
+.test-ex:active{background:var(--bg4);}
+.test-ex-goal{color:var(--g);font-size:12px;white-space:nowrap;}
+.test-result{color:var(--g);font-size:13px;margin:0 0 10px;line-height:1.4;}
 
 /* workout */
 .canvas-wrap{display:flex; gap:4px; margin-bottom:4px;}
@@ -88,6 +97,20 @@ input,select{font-family:inherit; outline:none;}
 .canvas-box.live{border-color:var(--warn);}
 .canvas-box canvas, .canvas-box video{width:100%; height:100%; position:absolute; inset:0;}
 .canvas-box video{object-fit:contain;}
+#camVideo.mirror, #liveCanvas.mirror{transform:scaleX(-1);} /* selfie-style mirror: video and skeleton flip together so they stay aligned */
+/* v31: a physically flipped phone (lens down near the floor) is never an OS portrait
+   orientation, so the browser does not rotate - the app turns itself instead. Rotating
+   the content 180deg keeps the mirror correct (rotate180+mirrorX = flipY = the mirror
+   image of the rotated scene) and the detector already reads the floor line from the
+   hand-to-toe axis, not from screen-down. */
+body.flip180 #root{transform:rotate(180deg); transform-origin:50% 50cqh;}
+/* v31: #bottomNav lives INSIDE #root, so it rotates with the content and lands at the
+   visual top, upright for the upside-down phone - no special rule needed (a counter-rule
+   would pin it to the physical top and flip it back, unreadable). The sit-up debug overlay
+   is appended to <body> (outside #root), so only it needs a counter-rule; during push-ups
+   the overlay is moved inside #root (over the camera) and rotates with it. */
+body.flip180 #fitViewport>#situpDebug{bottom:auto; top:4px; transform:rotate(180deg);}
+body.flip180 #btnFlipScreen{outline:2px solid var(--g);}
 .ex-howto{background:var(--bg4); border-radius:10px; padding:6px 8px; font-size:11px; line-height:1.25; margin:4px 0; color:var(--text2);}
 .ex-howto b{color:var(--text);}
 .canvas-label{position:absolute; top:6px; right:6px; background:rgba(0,0,0,.6); font-size:10px; padding:2px 8px; border-radius:8px; z-index:5;}
@@ -143,7 +166,7 @@ input,select{font-family:inherit; outline:none;}
 
 /* modal */
 .modal{position:fixed; inset:0; background:rgba(0,0,0,.7); display:flex; align-items:flex-end; justify-content:center; z-index:100;}
-.modal-inner{width:100%; max-width:var(--maxw); background:var(--bg2); border-radius:20px 20px 0 0; padding:20px; max-height:85vh; overflow-y:auto;}
+.modal-inner{width:100%; max-width:var(--maxw); background:var(--bg2); border-radius:20px 20px 0 0; padding:20px; max-height:85cqh; overflow-y:auto;}
 .modal-inner h2{font-size:18px; margin-bottom:14px;}
 .modal-close{position:absolute; left:16px; top:16px;}
 .admin-row{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;}
@@ -151,21 +174,114 @@ input,select{font-family:inherit; outline:none;}
 .flag{font-size:16px;}
 
 /* landscape: use the full width, camera box matches video aspect */
-@media (orientation:landscape) and (max-height:620px){
-  :root{--maxw:100%;}
+@container workoutViewport (orientation:landscape) and (max-height:620px){
+  #root{--maxw:100%;}
   #root{max-width:100%;}
   #bottomNav{max-width:100%;}
   .canvas-wrap, .canvas-wrap.stacked{flex-direction:row; align-items:flex-start; justify-content:center;}
-  .canvas-box, .canvas-box.wide{aspect-ratio:4/3; flex:0 1 auto; width:auto; height:calc(100vh - 150px); max-height:calc(100vh - 150px); max-width:48%;}
+  .canvas-box, .canvas-box.wide{aspect-ratio:4/3; flex:0 1 auto; width:auto; height:calc(100cqh - 150px); max-height:calc(100cqh - 150px); max-width:48%;}
   .canvas-box.live{flex:1 1 auto; max-width:none;}
   .ex-howto{display:none;}
-  body.situp-active .canvas-box, body.situp-active .canvas-box.wide{height:max(70px,calc(100vh - 285px));max-height:max(70px,calc(100vh - 285px));}
+  body.situp-active .canvas-box, body.situp-active .canvas-box.wide{height:max(70px,calc(100cqh - 285px));max-height:max(70px,calc(100cqh - 285px));}
   body.situp-active #situpControls{margin:2px 0!important;}
   body.situp-active #workoutMsg{margin:2px 0;font-size:12px;}
 }
+/* Sit-up screen in portrait: keep the status text and the rep counter both above the bottom nav. */
+@container workoutViewport (orientation:portrait){
+  body.situp-active .canvas-box.demo{display:none;} /* demo animation hidden in portrait sit-ups so the counter stays above the nav */
+  body.situp-active .canvas-box.live{max-height:calc(100cqh - 400px);min-height:150px;}
+  body.situp-active .rep-display{margin:0;padding:0;}
+  body.situp-active .rep-display .num{font-size:34px;line-height:1.1;}
+  body.situp-active .set-dots{margin:2px 0;}
+  body.situp-active #wActive{padding-bottom:84px;}
+}
+
+/* v12: sit-up camera and controls keep their own space. Never crop the camera image. */
+body.situp-active #root{min-height:100cqh;}
+body.situp-active #btnStopWorkout{min-height:44px;}
+@container workoutViewport (orientation:landscape){body.situp-active #root,body.situp-active #bottomNav{max-width:100%;}}
+body.situp-active #tabWorkout{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top);}
+body.situp-active #situpPanel{min-width:0;}
+body.situp-active #situpControls .big-btn{margin:3px 0;}
+#cameraSettings{font-size:11px;}
+#cameraChoice{max-width:78%;min-height:44px;background:var(--bg4);color:var(--text);border:1px solid var(--border);border-radius:6px;}
+#cameraViewStatus{font-size:10px;line-height:1.25;color:var(--text2);}
+#situpControls details{text-align:right;font-size:11px;}
+#situpControls summary{min-height:32px;padding:7px;cursor:pointer;}
+body.situp-active #situpDebug{bottom:calc(72px + env(safe-area-inset-bottom));max-height:26cqh;overflow:auto;pointer-events:auto;}
+@container workoutViewport (orientation:portrait){
+  body.situp-active .canvas-box.live{height:clamp(145px,27cqh,260px);max-height:none;min-height:0;flex:none;width:100%;}
+  body.situp-active #wActive{padding-bottom:8px;}
+  body.situp-active #situpPanel>div[style*="font-size:10px"]{display:none;}
+  body.situp-active #exHowto{display:none;}
+  body.situp-active .page{padding-bottom:calc(82px + env(safe-area-inset-bottom));}
+  /* v30d narrow portrait: the placement tip, photo help and debug toggle are pre-set
+     guidance - during an active set they pushed the counter and Stop under the bottom
+     nav on short screens. Collapse them so the count and Stop stay visible. */
+  body.situp-active #floorCamTip{display:none;}
+  body.situp-active #situpControls details:not([open]){display:none;}
+  body.situp-active #btnSitupDebug{min-height:36px;font-size:11px;margin:2px 0!important;padding:3px 8px;}
+  body.situp-active #btnSitupCalibrate{padding:8px!important;font-size:13px!important;min-height:40px;margin:6px 0 4px!important;}
+  body.situp-active #cameraSettings{min-height:36px;font-size:12px;}
+  body.situp-active #workoutMsg{font-size:12px!important;padding:4px!important;line-height:1.2;}
+  body.situp-active .rep-display{margin:0;}
+  body.situp-active .rep-display .num{font-size:28px;}
+  body.situp-active #btnStopWorkout{min-height:44px;padding:8px;}
+}
+@container workoutViewport (orientation:landscape){
+  body.situp-active #cameraViewStatus{display:none;}
+  body.situp-active #situpPanel{max-height:calc(100cqh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+  body.situp-active #tabWorkout>.topbar{display:none;}
+  body.situp-active #wActive{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,34%);gap:10px;direction:ltr;padding-bottom:0;min-height:calc(100cqh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  body.situp-active #canvasWrap{grid-column:1;min-width:0;align-items:stretch;margin:0;}
+  body.situp-active #situpPanel{grid-column:2;direction:rtl;}
+  body.situp-active .canvas-box.demo{display:none;}
+  body.situp-active .canvas-box.live{width:100%;height:calc(100cqh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none;max-width:none;flex:1;min-width:0;}
+  body.situp-active #situpPanel>.ex-howto,body.situp-active #situpPanel>div[style*="font-size:10px"]{display:none;}
+  body.situp-active #situpControls{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+  body.situp-active #cameraSettings{grid-column:1 / -1;}
+  body.situp-active #situpControls details{grid-column:1 / -1;order:4;}
+  body.situp-active #situpControls details:not([open]){display:none;}
+  /* v24: placement tip spans the full panel width in landscape (2 lines instead of 5-6
+     in a half-width cell) so the counter and stop button stay above the bottom nav. */
+  body.situp-active #floorCamTip{grid-column:1 / -1;order:-1;font-size:10px!important;line-height:1.25!important;margin:1px 0!important;}
+  body.situp-active #btnSitupDebug{margin:3px 0!important;}
+  body.situp-active #workoutMsg{font-size:12px!important;padding:4px!important;line-height:1.2;flex-shrink:0;}
+  body.situp-active #situpPanel>*{flex-shrink:0;}
+  body.situp-active .rep-display{margin:0;}
+  body.situp-active .rep-display .num{font-size:30px;}
+  body.situp-active #btnStopWorkout{min-height:44px;padding:6px;}
+  body.situp-active .page{padding-bottom:calc(72px + env(safe-area-inset-bottom));}
+}
+/* v31 short landscape (<=400px tall): the panel scrolls, but Stop must stay on
+   screen without scrolling. Collapse the pre-set guidance and shrink controls so
+   the counter and Stop fit. Same treatment v30d gave short portrait screens. */
+@container workoutViewport (orientation:landscape) and (max-height:400px){
+  body.situp-active #floorCamTip{display:none;}
+  body.situp-active #cameraSettings{min-height:30px;font-size:11px;}
+  body.situp-active #situpControls{grid-template-columns:1fr 1fr 1fr;}
+  body.situp-active #situpControls .big-btn{min-height:34px;font-size:11px;padding:3px!important;}
+  body.situp-active #btnSitupDebug{min-height:34px!important;}
+  body.situp-active #btnFlipScreen{min-height:34px!important;margin-top:0!important;}
+  body.situp-active #workoutMsg{margin:1px 0!important;}
+  body.situp-active .rep-display .num{font-size:22px;line-height:1;}
+  body.situp-active .set-dots{margin:0;}
+  body.situp-active #btnStopWorkout{min-height:36px;padding:3px;}
+  body.situp-active #situpPanel{gap:1px;}
+}
+/* v27: push-up diagnostics stay over the camera, away from counter and Stop. */
+body.situp-active #situpDebug[data-pushup="true"]{position:absolute!important;left:4px!important;right:4px;top:4px;bottom:auto!important;max-height:min(110px,18cqh)!important;max-width:calc(100% - 8px)!important;overflow:auto;pointer-events:auto!important;font:10px/1.25 monospace!important;box-sizing:border-box;}
+
+
+/* Display rotation only. The camera stream and pose coordinates stay untouched. */
+#fitViewport{width:100%;height:100dvh;display:flex;justify-content:center;container:workoutViewport / size;}
+body.side90{overflow:hidden;}
+body.side90 #fitViewport{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;overflow:hidden;transform:translate(-50%,-50%) rotate(var(--side-angle));}
+body.side90 #btnFlipScreen{outline:2px solid var(--g);}
 </style>
 </head>
 <body>
+<div id="fitViewport">
 <div id="root">
 
   <!-- AUTH SCREEN -->
@@ -247,7 +363,7 @@ input,select{font-family:inherit; outline:none;}
             <canvas id="liveCanvas" width="240" height="320"></canvas>
           </div>
         </div>
-        <div style="font-size:10px; color:var(--text2); text-align:center; margin:2px 0 4px; line-height:1.25;">💡 הניחו את הטלפון נשען (אפשר גם לרוחב) כך שרואים את כל הגוף</div>
+        <div style="font-size:10px; color:var(--text2); text-align:center; margin:2px 0 4px; line-height:1.25;">💡 הניחו את הטלפון נשען (אפשר גם לרוחב או הפוך - המסך מסתובב לבד) כך שרואים את כל הגוף</div>
         <div class="ex-howto" id="exHowto"></div>
         <div id="workoutMsg"></div>
         <div class="rep-display">
@@ -262,6 +378,14 @@ input,select{font-family:inherit; outline:none;}
         <h3 data-t="stageComplete" style="font-size:18px; color:var(--g);">שלב הושלם!</h3>
         <button class="big-btn" id="btnBackHome" data-t="great">מעולה</button>
       </div>
+    </div>
+
+    <!-- EXERCISE TEST PICKER -->
+    <div class="page hidden" id="tabTest">
+      <div class="topbar"><div class="brand" data-t="navTest">בדיקה</div><div></div></div>
+      <p class="test-note" data-t="testIntro">בחרו תרגיל. אפשר לעצור מתי שרוצים. בדיקה לא משנה את ההתקדמות.</p>
+      <p class="test-result hidden" id="testResult" role="status"></p>
+      <div class="test-list" id="testExList"></div>
     </div>
 
     <!-- LEADERBOARD -->
@@ -338,6 +462,7 @@ input,select{font-family:inherit; outline:none;}
     <nav id="bottomNav">
       <button class="navbtn active" data-tab="tabHome"><span class="ic">🏠</span><span data-t="navHome">בית</span></button>
       <button class="navbtn" data-tab="tabWorkout"><span class="ic">🏋️</span><span data-t="navWorkout">אימון</span></button>
+      <button type="button" class="navbtn" data-tab="tabTest"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/></svg></span><span data-t="navTest">בדיקה</span></button>
       <button class="navbtn" data-tab="tabBoard"><span class="ic">🏆</span><span data-t="navBoard">דירוג</span></button>
       <button class="navbtn" data-tab="tabProfile"><span class="ic">🧑</span><span data-t="navProfile">פרופיל</span></button>
       <button class="navbtn" data-tab="tabGroup"><span class="ic">🧑‍🤝‍🧑</span><span data-t="navGroup">קבוצה</span></button>
@@ -383,6 +508,7 @@ input,select{font-family:inherit; outline:none;}
 
 </div>
 
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
@@ -399,6 +525,11 @@ const LANGS = {
   ro:'Română', am:'አማርኛ', hi:'हिन्दी', zh:'中文', ja:'日本語', th:'ไทย'
 };
 const RTL_LANGS = new Set(['he','ar']);
+const TEST_TEXT = {
+  he:{navTest:'בדיקה', testIntro:'בחרו תרגיל. אפשר לעצור מתי שרוצים. בדיקה לא משנה את ההתקדמות.', testSeconds:'שניות', testStopped:'בדיקה נעצרה', testComplete:'בדיקה הושלמה'},
+  en:{navTest:'Test', testIntro:'Pick an exercise. Stop anytime. Tests do not change your progress.', testSeconds:'seconds', testStopped:'Test stopped', testComplete:'Test complete'},
+  ar:{navTest:'اختبار', testIntro:'اختر تمرينًا. يمكنك التوقف في أي وقت. الاختبار لا يغيّر تقدمك.', testSeconds:'ثوانٍ', testStopped:'توقف الاختبار', testComplete:'اكتمل الاختبار'}
+};
 const T = {
   he:{sub:'1000 שלבים. אימון אמיתי. AI שרואה אותך.', username:'שם משתמש', password:'סיסמה', country:'מדינה', language:'שפה',
     loginBtn:'התחבר', registerBtn:'הרשם', toRegister:'אין לך חשבון? הרשם עכשיו', toLogin:'כבר יש לך חשבון? התחבר',
@@ -581,7 +712,7 @@ const T = {
     redo:'ทำอีกครั้ง', locked:'🔒 ล็อกอยู่', lockedNear:'ยังล็อกอยู่ — ผ่านด่านก่อนหน้าก่อน', exercises:'ท่าออกกำลังกาย', sets:'เซ็ต',
     search:'ค้นหา', save:'บันทึก', yourStage:'ด่านของคุณ', noRecords:'ยังไม่มีสถิติ', challengeBtn:'⚔️ เริ่มชาเลนจ์สูงสุด', start:'เริ่ม'},
 };
-function tr(lang, key){ return (T[lang]&&T[lang][key]) || T.he[key] || key; }
+function tr(lang, key){ return T[lang]?.[key] || T.he[key] || TEST_TEXT[lang]?.[key] || TEST_TEXT.en[key] || key; }
 function applyLang(lang){
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL_LANGS.has(lang) ? 'rtl' : 'ltr';
@@ -609,23 +740,14 @@ function fillSelect(sel, opts, valueFn, labelFn){
 /* ---------- storage ---------- */
 const DB_KEY='fq_v9', SESS_KEY='fq_v9s', GRP_KEY='fq_grp';
 function loadDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY))||{users:{}}; }catch(e){ return {users:{}}; } }
-function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function saveDB(db){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){} /* storage can be unavailable in sandboxed previews */ }
 function loadSess(){ try{ return JSON.parse(localStorage.getItem(SESS_KEY)); }catch(e){ return null; } }
-function saveSess(s){ localStorage.setItem(SESS_KEY, JSON.stringify(s)); }
+function saveSess(s){ try{ localStorage.setItem(SESS_KEY, JSON.stringify(s)); }catch(e){} }
 function loadGrp(){ try{ return JSON.parse(localStorage.getItem(GRP_KEY))||{groups:{}}; }catch(e){ return {groups:{}}; } }
-function saveGrp(g){ localStorage.setItem(GRP_KEY, JSON.stringify(g)); }
+function saveGrp(g){ try{ localStorage.setItem(GRP_KEY, JSON.stringify(g)); }catch(e){} }
 
 const ADMIN_NAME = 'tom yitzhaki';
-function ensureSeed(){
-  const db = loadDB();
-  if(!db.users[ADMIN_NAME]){
-    db.users[ADMIN_NAME] = newUserRecord('tom yitzhaki','123456789','IL','he');
-    db.users[ADMIN_NAME].isAdmin = true;
-    db.users[ADMIN_NAME].stage = 1000;
-    saveDB(db);
-  }
-  return db;
-}
+function ensureSeed(){ return loadDB(); }
 function newUserRecord(username,password,country,lang){
   return {
     username, password, country, lang, stage:1, xp:0,
@@ -663,7 +785,7 @@ function doLogin(name, pass){
   return null;
 }
 function doLogout(){
-  localStorage.removeItem(SESS_KEY);
+  try{ localStorage.removeItem(SESS_KEY); }catch(e){}
   CUR_USER = null; CUR_KEY = null;
   location.reload();
 }
@@ -671,8 +793,8 @@ function persistCurUser(){ const db=loadDB(); db.users[CUR_KEY]=CUR_USER; saveDB
 
 /* ---------- exercise / tier system ---------- */
 const EX = {
-  pushup_reg:{name:'שכיבות סמיכה רגילות', cat:'pushups', howto:'שכבו על הבטן, ידיים ברוחב הכתפיים. הורידו את החזה כמעט עד הרצפה (מרפק מתחת ל-105°) ודחפו בחזרה עד יישור מלא. שמרו על הגוף כקו ישר מהכתפיים ועד העקבים, בלי לשקוע בברכיים.'},
-  situp:{name:'כפיפות בטן', cat:'situps', howto:'לפי כלל האימון: עלייה של לפחות 60° ואז חזרה לשכיבה מלאה. ברכיים 20°-60°, כפות רגליים על הרצפה וידיים לצד הראש. כיילו בשכיבה לפני תחילת הספירה. אין למשוך בצוואר.'},
+  pushup_reg:{name:'שכיבות סמיכה רגילות', cat:'pushups', howto:'לפי כלל האימון: רק קצות האצבעות על הרצפה (לא העקב ולא שאר כף הרגל), ידיים פתוחות ושטוחות על הרצפה, גוף בקו ישר מהעקבים לכתפיים בזווית קלה (עקבים נמוכים מהכתפיים). רדו עד שהחזה נוגע או כמעט נוגע ברצפה וחזרו מיד למעלה, בלי להישאר למטה. מרפקים 30°-60° מהגוף. צילום: טלפון יציב בצד, מעט באלכסון לכיוון הרגליים, שתי הברכיים נראות בנפרד.'},
+  situp:{name:'כפיפות בטן', cat:'situps', howto:'לפי כלל האימון: עלייה של לפחות 40° ואז חזרה לשכיבה מלאה. ברכיים 20°-85°, עקבים על הרצפה (מותר להרים מעט את האצבעות) וידיים לצד הראש. אין כיול ידני: שכבו שטוח לרגע והתחילו. אין למשוך בצוואר.'},
   jumping_jack:{name:'קפיצות פיסוק', cat:'other', howto:'עמדו עם רגליים צמודות וידיים לצד הגוף. קפצו תוך פיסוק רגליים והרמת ידיים מעל הראש, ואז קפצו בחזרה למצב ההתחלתי. תנועה רציפה וקצבית.'},
   bicep_curl:{name:'כפיפות מרפק', cat:'other', howto:'עמדו זקוף/ה עם משקולת או בקבוק מים בכל יד, מרפקים צמודים לגוף. כופפו את המרפקים והרימו את הידיים לכיוון הכתפיים, ואז הורידו לאט ליישור מלא.'},
   plank:{name:'פלאנק', cat:'other', howto:'תמכו על האמות ועל קצות כפות הרגליים, גוף ישר לגמרי מכתפיים ועד עקבים. הפעילו את הבטן והחזיקו ללא שקיעה באגן.'},
@@ -770,32 +892,631 @@ class BaseDetector{
   canCount(now){ return now-this.lastRepTime >= REP_GAP; }
   countRep(now){ this.lastRepTime=now; return true; }
 }
-class PushupDetector extends BaseDetector{
-  update(lm, now){
-    this.msg='';
-    if(!bodyVisible(lm)){ this.msg='מתקשה לראות אותך — התרחק/י מהמצלמה'; return false; }
-    const shoulder = avgPt(lm,LM.LSH,LM.RSH), elbow = avgPt(lm,LM.LEL,LM.REL), wrist = avgPt(lm,LM.LWR,LM.RWR);
-    const knee = avgPt(lm,LM.LKNEE,LM.RKNEE), hip = avgPt(lm,LM.LHIP,LM.RHIP);
-    const elbowAngle = angleDeg(shoulder, elbow, wrist);
-    const ankleSeen = heelsVisible(lm);
-    // anti-cheat (sagging knees / non-horizontal body) only enforced when the reference points
-    // needed to check it are actually visible — never block counting just because feet are out of frame
-    let kneesOk = true, horizOk = true;
-    if(ankleSeen){
-      const heel = avgPt(lm,LM.LANK,LM.RANK);
-      kneesOk = this.gatePass('knees', knee.y < heel.y - 0.02);
-      horizOk = this.gatePass('horiz', Math.abs(shoulder.y-heel.y) < 0.45);
-    } else {
-      horizOk = this.gatePass('horiz2', Math.abs(shoulder.y-hip.y) < 0.28);
-    }
-    if(!kneesOk){ this.msg='ישרו את הברכיים — לא בכריעה'; return false; }
-    if(!horizOk){ this.msg='שמרו על גוף אופקי'; return false; }
-    let counted=false;
-    if(this.phase!=='down' && elbowAngle<118) this.phase='down';
-    else if(this.phase==='down' && elbowAngle>138){ this.phase='up'; if(this.canCount(now)){ this.countRep(now); counted=true; } }
-    else if(this.phase==='wait' && elbowAngle>138) this.phase='up';
-    return counted;
+// Push-ups use a calibrated side view, same idea as the sit-up counter: the phone stays
+// static, the app auto-learns the top plank, and a rep is a full down-and-up cycle.
+// Floor contact (toes, palms) and angles are visual estimates, never pressure readings.
+const PUSHUP_RULES={elbowTop:150,elbowBottom:100,shoulderDrop:0.30,straightHip:160,straightKnee:160,slack:20,motionHardChange:1.4,motionHardSpin:25,motionHardHoldMs:700,motionPauseMs:400,abdMin:30,abdMax:60,abdSlack:10,abdElbow:125,abdMinProj:0.10,toeHeelLift:0.12,shoulderAboveHeel:0.03,downHoldMs:1000,maxRepMs:15000,rawDeepSlack:10,stableMs:600,gateFrac:0.35,holdMs:1200,legBadMs:120,legBadFrames:3,legMissingMs:150,kneeRestM:0.065,kneeContactM:0.04,kneeAsymM:0.04,kneeFlatM:0.08,hipFlatM:0.145,flatDwellMs:600,flatGraceMs:120,kneeRestMs:350,kneeRestFrames:4,kneeContactMs:150,kneeContactFrames:3,stillWinMs:150,stillElbowDeg:8,stillMoveFrac:0.08,legOverlapFrac:0.08,plankTiltMax:45,plankMinAxis:1.5,armDownFrac:0.3,lostRearmMs:1500,orientAbortMs:900,startFreshMs:1500,gateFracFeet:0.5,foldMaxRatio:0.82,foldMs:600,foldFrames:6,smoothMinCut:1.0,smoothBeta:7.0};
+// Angle between the upper arm and the torso as seen from above (Tom's rule 5: 30-60
+// degrees, vertex at the armpit). Uses metric world landmarks projected on the
+// horizontal plane (x = image horizontal, z = depth). Only meaningful at the bottom of
+// the rep, where the upper arm is horizontal enough to have a real top-down projection.
+function pushupVertical(world,lm){
+  // Straight supporting arms at the top plank point along gravity. Average both sides.
+  if(!world||!lm) return null;
+  const pt3=i=>(world[i] && [world[i].x,world[i].y,world[i].z].every(Number.isFinite))?world[i]:null;
+  let vx=0,vy=0,vz=0,n=0;
+  for(const [sh,wr] of [[11,15],[12,16]]){
+    if(vis(lm,sh)<0.3||vis(lm,wr)<0.3) continue;
+    const S=pt3(sh),W=pt3(wr);
+    if(!S||!W || (S.visibility!=null&&S.visibility<0.3) || (W.visibility!=null&&W.visibility<0.3)) continue;
+    vx+=W.x-S.x; vy+=W.y-S.y; vz+=W.z-S.z; n++;
   }
+  if(!n) return null;
+  const l=Math.hypot(vx,vy,vz);
+  return l>=0.15?{x:vx/l,y:vy/l,z:vz/l}:null;
+}
+
+// v18-v21: body-on-floor check. In v17 the knee threshold (3.5cm) sat below where a knee
+// joint centre actually reads when the thigh lies on the floor (about 5-6cm), so lying
+// flat with straight legs passed. v20 adds the key distinction for real reps: REST means
+// parked, not just low. A slow, deep, valid rep keeps the knee and hip estimates inside
+// the floor zone for a few hundred ms while moving - that transit is not rest. Heights
+// are in metres from world landmarks (floor read from the feet in the same frame); when
+// world data is missing the image is used instead, scaled by torso length.
+function pushupJointHeight(world,lm,vertical,idx,p,len){
+  const w=pushupKneeHeight(world,lm,vertical,idx);
+  if(w!=null) return w;
+  if(!p||!len||vis(lm,idx)<0.3) return null;
+  let floorY=null; // image fallback: same all-contact-points floor (hands + feet)
+  for(const i of [15,16,27,28,29,30,31,32]){ if(vis(lm,i)<0.3) continue; if(floorY==null||p[i].y>floorY) floorY=p[i].y; }
+  if(floorY==null) return null;
+  return (floorY-p[idx].y)/len*0.5;
+}
+function pushupLyingFlat(r,R){ return !!(r && (r.flatMax||0)>=R.flatDwellMs); }
+function pushupAbduction(world,lm,vertical){
+  if(!world||!lm||!vertical) return null;
+  const pt3=i=>(world[i] && [world[i].x,world[i].y,world[i].z].every(Number.isFinite))?world[i]:null;
+  const n=vertical;
+  const proj=v=>{ const d=v.x*n.x+v.y*n.y+v.z*n.z; return {x:v.x-d*n.x, y:v.y-d*n.y, z:v.z-d*n.z}; };
+  const out=[];
+  for(const [sh,el,hp] of [[11,13,23],[12,14,24]]){
+    if(vis(lm,sh)<0.3||vis(lm,el)<0.3||vis(lm,hp)<0.3) continue;
+    const S=pt3(sh),E=pt3(el),H=pt3(hp);
+    if(!S||!E||!H || [S,E,H].some(q=>q.visibility!=null&&q.visibility<0.5)) continue;
+    const a=proj({x:E.x-S.x,y:E.y-S.y,z:E.z-S.z}), t=proj({x:H.x-S.x,y:H.y-S.y,z:H.z-S.z});
+    const al=Math.hypot(a.x,a.y,a.z), tl=Math.hypot(t.x,t.y,t.z);
+    if(al<PUSHUP_RULES.abdMinProj||tl<0.10) continue;
+    const cos=(a.x*t.x+a.y*t.y+a.z*t.z)/(al*tl);
+    out.push(Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI);
+  }
+  return out.length?out:null;
+}
+// Knee height above the floor in meters, from world landmarks. The floor level is read
+// fresh from the feet in the SAME frame, because world landmarks are hip-centered and
+// shift as the body descends. The vertical direction comes from calibration. Returns
+// null when the knee or the feet cannot be measured - never guesses contact.
+function pushupKneeHeight(world,lm,vertical,kneeIdx){
+  if(!world||!lm||!vertical) return null;
+  if(vis(lm,kneeIdx)<0.3) return null;
+  const pt3=i=>(world[i] && [world[i].x,world[i].y,world[i].z].every(Number.isFinite))?world[i]:null;
+  const K=pt3(kneeIdx); if(!K) return null;
+  // The learned vertical can be a few degrees off (it comes from the arms). The hands and the
+  // toes both rest on the floor, so the line between them gives the floor's direction along
+  // the body; the vertical is then made perpendicular to it. This removes the tilt error
+  // (several cm at the hips) without assuming anything about the body.
+  const avg=idxs=>{ let x=0,y=0,z=0,n=0; for(const i of idxs){ if(vis(lm,i)<0.3) continue; const P=pt3(i); if(!P) continue; x+=P.x;y+=P.y;z+=P.z;n++; } return n?{x:x/n,y:y/n,z:z/n}:null; };
+  const T=avg([31,32]), Hd=avg([19,20,15,16]);
+  if(T&&Hd){
+    let fx=T.x-Hd.x,fy=T.y-Hd.y,fz=T.z-Hd.z; const fl=Math.hypot(fx,fy,fz);
+    if(fl>=0.8){ fx/=fl;fy/=fl;fz/=fl;
+      const d=vertical.x*fx+vertical.y*fy+vertical.z*fz;
+      let ux=vertical.x-d*fx,uy=vertical.y-d*fy,uz=vertical.z-d*fz; const ul=Math.hypot(ux,uy,uz);
+      if(ul>0.5) vertical={x:ux/ul,y:uy/ul,z:uz/ul}; }
+  }
+  // v22: the floor is read from EVERY contact point - the toe tips AND the hands (both
+  // stay on the floor through a valid rep) - not from the feet alone. If one joint is
+  // mistracked (for example a foot picked up onto a nearby table in the frame), the
+  // remaining contact points still anchor the floor, so the knee height is not pulled
+  // toward the floor and a valid rep is not misread as a knee rest.
+  let floorDot=null;
+  for(const i of [15,16,27,28,29,30,31,32]){
+    if(vis(lm,i)<0.3) continue;
+    const P=pt3(i); if(!P) continue;
+    const d=P.x*vertical.x+P.y*vertical.y+P.z*vertical.z;
+    if(floorDot==null||d>floorDot) floorDot=d;
+  }
+  if(floorDot==null) return null;
+  return floorDot-(K.x*vertical.x+K.y*vertical.y+K.z*vertical.z);
+}
+// v30: one-euro adaptive smoothing. A still body gets heavy smoothing (real-phone
+// landmark jitter is the main source of false start/foot/straightness failures); fast
+// movement raises the cutoff so reps are not lagged. Positions only - visibility is
+// never smoothed, and evidence checks keep reading raw visibility.
+function oneEuroStep(s,q,dt,minCut,beta){
+  const aD=1/(1+(1/(2*Math.PI*1.0))/dt);
+  const vx=(q.x-s.x)/dt, vy=(q.y-s.y)/dt;
+  s.dx+=aD*(vx-s.dx); s.dy+=aD*(vy-s.dy);
+  if(q.z!=null){ const vz=(q.z-s.z)/dt; s.dz=(s.dz||0)+aD*(vz-(s.dz||0)); }
+  const cut=minCut+beta*Math.hypot(s.dx,s.dy);
+  const a=Math.min(1,1/(1+(1/(2*Math.PI*cut))/dt));
+  s.x+=a*(q.x-s.x); s.y+=a*(q.y-s.y); if(q.z!=null) s.z+=a*(q.z-s.z);
+  return s;
+}
+// Wide mode uses the upper arm's angle relative to the torso in the plane of the back.
+// A tight side view compresses the upper arm in the image; use metric pose landmarks,
+// not the apparent 2D arm angle. Never reuse the far arm's copied image landmarks.
+const WIDE_PUSHUP={min:82,max:92,elbowNearBottom:107,bottomSpread:8,forearmRatio:1.15};
+function widePushupSample(world,image,aspect){
+  if(!world||!image) return null;
+  const vec=(a,b)=>[a.x-b.x,a.y-b.y,a.z-b.z];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const mag=v=>Math.hypot(...v);
+  const unit=v=>{ const length=mag(v); return v.map(q=>q/length); };
+  const perpendicular=(a,b)=>{ const d=dot(a,b);return a.map((x,i)=>x-d*b[i]); };
+  const conf=i=>Math.min(vis(image,i),world[i]?.visibility??1);
+  const good=(i,min)=>conf(i)>=min && world[i] && [world[i].x,world[i].y,world[i].z,image[i]?.x,image[i]?.y].every(Number.isFinite);
+  // Use the shoulders to establish the side-to-side axis. If one shoulder is occluded,
+  // the hips can still supply it; an untracked far wrist or knee is not required.
+  const base=[[11,12],[23,24]].find(pair=>pair.every(i=>good(i,0.35)) && mag(vec(world[pair[1]],world[pair[0]]))>=0.12);
+  if(!base) return null;
+  const across=vec(world[base[1]],world[base[0]]);
+  const samples=[];
+  for(const [sh,el,wr,hp,side] of [[11,13,15,23,-1],[12,14,16,24,1]]){
+    if(![sh,el,wr,hp].every(i=>good(i,0.5))) continue;
+    const S=world[sh],E=world[el],W=world[wr],H=world[hp];
+    const upper=vec(E,S), fore=vec(W,E), torso=vec(H,S);
+    if(mag(upper)<0.12||mag(fore)<0.12||mag(torso)<0.2) continue;
+    const forward=unit(torso), lateral=perpendicular(across,forward);
+    if(mag(lateral)<0.10) continue;
+    const ux=dot(upper,forward), uy=side*dot(upper,unit(lateral));
+    if(Math.hypot(ux,uy)<0.10) continue; // upper arm nearly vertical: no reliable angle
+    const angle=Math.atan2(uy,ux)*180/Math.PI;
+    const elbow=Math.acos(Math.max(-1,Math.min(1,-dot(upper,fore)/(mag(upper)*mag(fore)))))*180/Math.PI;
+    const dist2=(i,j)=>Math.hypot((image[i].x-image[j].x)*aspect,image[i].y-image[j].y);
+    const fore2=dist2(el,wr),upper2=dist2(sh,el);
+    const sideCue=fore2>=0.02&&fore2>=WIDE_PUSHUP.forearmRatio*upper2;
+    const quality=Math.min(...[sh,el,wr,hp].map(conf));
+    samples.push({side,angle,elbow,sideCue,quality});
+  }
+  // Prefer the clearer arm; if both are similarly visible, prefer the nearer one.
+  samples.sort((a,b)=>Math.abs(a.quality-b.quality)>0.1?b.quality-a.quality:world[a.side===-1?11:12].z-world[b.side===-1?11:12].z);
+  return samples[0]||null;
+}
+function widePushupResult(samples){
+  if(!samples.length) return {status:'unknown'};
+  const best=samples.reduce((a,b)=>b.elbow<a.elbow?b:a);
+  const nearBottom=samples.filter(s=>s.elbow<=best.elbow+WIDE_PUSHUP.bottomSpread);
+  const arm=nearBottom.filter(s=>s.side===best.side);
+  const angles=arm.map(s=>s.angle).sort((a,b)=>a-b);
+  const i=Math.floor(angles.length/2);
+  const angle=angles.length%2?angles[i]:(angles[i-1]+angles[i])/2;
+  // A very fast rep may have just one bottom frame. Only accept that one reading when
+  // the side image corroborates it (short upper arm, visible forearm). The side cue
+  // never overrides a measured angle outside the requested band.
+  const inRange=angle>=WIDE_PUSHUP.min-1e-8&&angle<=WIDE_PUSHUP.max+1e-8;
+  const status=!inRange?'outside':(angles.length===1&&!best.sideCue)?'unknown':'wide';
+  return {status,angle};
+}
+class PushupDetector extends BaseDetector{
+  constructor(opts={}){ super(); const {wide=false,...rules}=opts; this.rules=Object.assign({},PUSHUP_RULES,rules); this.wide=wide; this.reset(); }
+  reset(){ super.reset(); this.ref=null; this.calibrating=false; this.state='top'; this.hist=[]; this.topSince=null; this.bStats=[]; this.topWin=[]; this.rep=null; this.suspendedSince=null; this.holdUntil=0; this.motionSince=null; this.dbg={state:'ממתין'}; this.lastReject='-'; this.legBad=[null,null]; this.legMissingSince=null; this.kneeLow=[null,null]; this.legMode='both'; this.stillTrail=[]; this.lastTopAt=0; this.orientBadSince=null; this.orientOK=false; this.topWin=[]; this.gapHist=[]; this.avgDt=null; this.lastUpdAt=null; this.primaryLeg=null; this.imageFloor=null; this.partialFrames=0; this.sm=null; this.smW=null; this.legFold=[null,null]; }
+  beginCalibration(){ this.reset(); this.calibrating=true; this.msg='החזיקו תנוחת סמיכה עליונה עם ידיים ישרות לרגע. האפליקציה לומדת לבד את תנוחת ההתחלה.'; }
+  pause(now,reason){
+    if(this.suspendedSince==null) this.suspendedSince=now;
+    // v27: incomplete tracking cannot accumulate a supposedly steady first start.
+    if(!this.ref){ this.topWin=[]; this.bStats=[]; this.topSince=null; }
+    if(this.rep && now-this.suspendedSince>800) this.rep.gap=true;
+    // v25: losing the body for a while disarms counting; the plank start must be shown again.
+    if(now-this.suspendedSince>this.rules.lostRearmMs){
+      if(this.state==='rep'){ this.state='top'; this.rep=null; this.kneeLow=[null,null]; }
+      this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0;
+      this.msg='הספירה כבויה. כדי להתחיל: תנוחת סמיכה עליונה, גוף אופקי וידיים ישרות';
+      return false;
+    }
+    this.msg=reason; return false;
+  }
+  update(lm,now,context={}){
+    const R=this.rules;
+    if(this.lastUpdAt!=null){ const gdt=Math.min(400,now-this.lastUpdAt); this.avgDt=this.avgDt==null?gdt:this.avgDt*0.9+gdt*0.1; } this.lastUpdAt=now;
+    const slowFps=this.avgDt!=null && this.avgDt>85;
+    const moving=context.moving!==undefined?context.moving:now<phoneMotion.movingUntilHard;
+    const sensorLive=phoneMotion.lastEvent && now-phoneMotion.lastEvent<1500;
+    const sensorNote=sensorLive?'':' | יציבות לפי התמונה בלבד';
+    // Small shakes (floor vibration, a nudge) should not block counting: only a
+    // sustained, strong motion pauses. Sit-ups keep the sensitive flag, unchanged.
+    if(moving){ if(this.motionSince==null) this.motionSince=now; }
+    else this.motionSince=null;
+    if(this.motionSince!=null && now-this.motionSince>=R.motionPauseMs){ if(this.rep) this.rep.phoneMoved=true; return this.pause(now,'חיישן הטלפון זיהה תנועה. הספירה מושהית עד שיתייצב'); }
+    const wideImage=this.wide?lm:null;
+    const wideWorld=this.wide?context.worldLandmarks:null;
+    // Upper-body fallback only. Never synthesize one leg from the other: a hidden
+    // or bent knee must not inherit the straight leg position.
+    if(lm){ lm=lm.map(q=>q); for(const [a,b] of [[7,8],[11,12],[13,14],[15,16]]){
+      const va=lm[a]?vis(lm,a):0, vb=lm[b]?vis(lm,b):0;
+      if(va>=0.3 && vb<0.3) lm[b]=lm[a]; else if(vb>=0.3 && va<0.3) lm[a]=lm[b]; } }
+    const rawLm=lm;
+    if(lm){
+      const dtS=this.avgDt!=null?Math.min(0.12,Math.max(0.02,this.avgDt/1000)):0.05;
+      if(!this.sm) this.sm={};
+      const sml=lm.map(q=>({x:q.x,y:q.y,visibility:q.visibility}));
+      for(let i=0;i<33;i++){
+        const q=lm[i]; if(!q) continue;
+        let s=this.sm[i];
+        if(vis(lm,i)>=0.25){
+          if(!s||s.t==null||now-s.t>400) s={x:q.x,y:q.y,z:q.z,dx:0,dy:0,dz:0,t:now};
+          else { oneEuroStep(s,q,dtS,R.smoothMinCut,R.smoothBeta); s.t=now; }
+          this.sm[i]=s;
+          sml[i]={x:s.x,y:s.y,visibility:q.visibility};
+        } else if(s&&s.t!=null&&now-s.t<300){
+          sml[i]={x:s.x,y:s.y,visibility:0.3}; // held estimate; raw-evidence checks still read rawLm
+        }
+      }
+      lm=sml;
+      if(context.worldLandmarks){
+        if(!this.smW) this.smW={};
+        this.rawWl=context.worldLandmarks; // v31: unsmoothed 3D, for the fast-deep-rep path
+        const wl=context.worldLandmarks;
+        const smW=wl.map((q,i)=>{
+          if(!q) return q;
+          let s=this.smW[i];
+          if(vis(rawLm,i)>=0.25){
+            if(!s||s.t==null||now-s.t>400) s={x:q.x,y:q.y,z:q.z||0,dx:0,dy:0,dz:0,t:now};
+            else { oneEuroStep(s,q,dtS,R.smoothMinCut,R.smoothBeta); s.t=now; }
+            this.smW[i]=s;
+            return {x:s.x,y:s.y,z:s.z,visibility:q.visibility};
+          }
+          return q; // world evidence is never held across a dropout
+        });
+        context=Object.assign({},context,{worldLandmarks:smW});
+      }
+    }
+    const need=[11,12,13,14,15,16];
+    if(!lm || need.some(i=>!lm[i] || vis(lm,i)<0.3) || Math.max(vis(lm,23),vis(lm,24))<0.3){
+      this.dbg={state:'חסר נראות'};
+      return this.pause(now,'המעקב בפלג הגוף העליון אבד. צריך לראות מהצד כתף, מרפק, כף יד ואגן');
+    }
+    const video=typeof document!=='undefined'?document.getElementById('camVideo'):null;
+    const aspect=context.aspect || (video&&video.videoWidth&&video.videoHeight?video.videoWidth/video.videoHeight:4/3);
+    let p=lm.map(q=>({x:q.x*aspect,y:q.y}));
+    const mean=(idx,points=p)=>{const a=idx.filter(i=>vis(lm,i)>=0.3);return a.length?{x:a.reduce((v,i)=>v+points[i].x,0)/a.length,y:a.reduce((v,i)=>v+points[i].y,0)/a.length}:null;};
+    const rawS=mean([11,12]), rawH=mean([23,24]), hand=mean([15,16]), toe=mean([31,32]);
+    const rawLen=Math.hypot(rawS.x-rawH.x,rawS.y-rawH.y);
+    // Image axes come from the hand-to-toe floor line, not screen "down".
+    // This handles rotated/upside-down delivered frames without claiming sensor orientation.
+    let floorMeasured=false;
+    if(hand && toe && Math.hypot(hand.x-toe.x,hand.y-toe.y)>rawLen*2){
+      const d=Math.hypot(hand.x-toe.x,hand.y-toe.y), tx=(hand.x-toe.x)/d, ty=(hand.y-toe.y)/d;
+      let nx=-ty,ny=tx;
+      if((rawS.x-hand.x)*nx+(rawS.y-hand.y)*ny<0){nx=-nx;ny=-ny;}
+      // A standing body's hands and toes do not define a support floor: shoulder clearance must be real.
+      if(Math.abs(tx)>=Math.abs(ty) && (rawS.x-hand.x)*nx+(rawS.y-hand.y)*ny>rawLen*0.3){
+        if(this.imageFloor && this.state==='rep'){ this.imageFloor.t=now; floorMeasured=true; } // frozen mid-rep: phone is static by rule; a burst must not re-tilt heights
+        else { this.imageFloor={tx,ty,nx,ny,t:now}; floorMeasured=true; }
+      }
+    }
+    if(!this.ref && !floorMeasured) this.imageFloor=null;
+    const floor=this.imageFloor;
+    if(!floor || now-floor.t>1500) return this.pause(now,'צריך לראות כף יד וכף רגל על הרצפה מהצד כדי ללמוד את כיוון הרצפה');
+    p=p.map(q=>({x:(q.x-hand.x)*floor.tx+(q.y-hand.y)*floor.ty,y:-((q.x-hand.x)*floor.nx+(q.y-hand.y)*floor.ny)}));
+    const rawFloorY=i=>{const q={x:rawLm[i].x*aspect,y:rawLm[i].y};return -((q.x-hand.x)*floor.nx+(q.y-hand.y)*floor.ny);};
+    const mid=(a,b)=>mean([a,b],p);
+    const s=mid(11,12), h=mid(23,24), len=Math.hypot(s.x-h.x,s.y-h.y);
+    if(len<0.05){ return this.pause(now,'לא רואים את הגוף כולו מהצד'); }
+    // v29: side-view evidence policy (Tom 2026-11-15). A hidden knee is UNKNOWN,
+    // not a reason to stop an otherwise measured cycle and never copied from the other leg.
+    const legIdx=[[23,25,27],[24,26,28]];
+    const legClear=legIdx.map(g=>g.every(i=>lm[i]&&vis(lm,i)>=0.3));
+    const candidates=[0,1].filter(i=>legClear[i]);
+    if(!this.ref || this.primaryLeg==null || !legClear[this.primaryLeg]){
+      if(candidates.length) this.primaryLeg=candidates.sort((a,b)=>{
+        const score=i=>{const [hp,kn,an]=legIdx[i],sh=i?12:11;const coherent=angleDeg(p[sh],p[hp],p[kn])>=R.straightHip-R.slack && angleDeg(p[hp],p[kn],p[an])>=R.straightKnee-R.slack;return Math.hypot(p[hp].x-p[an].x,p[hp].y-p[an].y)*Math.min(...legIdx[i].map(k=>vis(lm,k)))*(coherent?2:1);};
+        return score(b)-score(a);
+      })[0];
+    }
+    const kneeGap=vis(lm,25)>=0.3 && vis(lm,26)>=0.3?Math.hypot(p[25].x-p[26].x,p[25].y-p[26].y):0;
+    const separated=kneeGap>R.legOverlapFrac*len;
+    const legActive=legClear.map((ok,i)=>ok && i===this.primaryLeg);
+    const observedKnees=[25,26].map(k=>vis(rawLm,k)>=0.3);
+    const partial=!legClear.every(Boolean)||!separated;
+    if(partial) this.partialFrames++;
+    this.legMode=partial?'side-view / partial evidence':'both measured';
+    if(!this.ref && !candidates.length){
+      this.dbg={state:'ממתין לרגל גלויה',calibrated:false,legMode:this.legMode};
+      return this.pause(now,'לתנוחת ההתחלה צריך לראות רגל ישרה אחת מהאגן עד הקרסול. הברך השנייה יכולה להיות מוסתרת');
+    }
+    this.legMissingSince=null;
+    // v25 START-POSITION GATE (Tom 2026-11-13: must not count before the starting position).
+    // The body must lie roughly horizontal in the image (shoulders to ankles), like a plank.
+    // Standing, walking, bending, squatting or sitting fail this, so nothing can arm or count.
+    // Leaving the plank disarms and forgets the calibration.
+    const ankleIds=[27,28].filter(i=>vis(lm,i)>=0.3);
+    const ankM=(ankleIds.length?ankleIds:[31,32].filter(i=>vis(lm,i)>=0.3)).map(i=>p[i]);
+    const ax=ankM.reduce((a,q)=>a+q.x,0)/(ankM.length||1), ay=ankM.reduce((a,q)=>a+q.y,0)/(ankM.length||1);
+    const bdx=ax-s.x, bdy=ay-s.y, axisLen=Math.hypot(bdx,bdy);
+    const tilt=axisLen>0?Math.atan2(Math.abs(bdy),Math.abs(bdx))*180/Math.PI:90;
+    const orientOK=ankM.length>0 && tilt<=R.plankTiltMax && axisLen>=R.plankMinAxis*len;
+    this.orientOK=orientOK;
+    if(!orientOK){
+      if(this.state==='rep'){
+        if(this.orientBadSince==null) this.orientBadSince=now;
+        if(now-this.orientBadSince>=R.orientAbortMs){ this.state='top'; this.rep=null; this.kneeLow=[null,null]; this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0; this.orientBadSince=null; this.msg='הספירה כבויה. כדי להתחיל: תנוחת סמיכה עליונה, גוף אופקי וידיים ישרות';
+          this.dbg={state:'לא בתנוחה',calibrated:false,tilt:Math.round(tilt),kneeGapPct:Math.round(kneeGap/len*100)};
+          return false; }
+        // v30: a brief orientation loss mid-rep (tracking burst) no longer blanks the
+        // measurement window - the cycle keeps recording through it, and only a
+        // sustained loss (standing up) aborts.
+      } else {
+        this.dbg={state:'לא בתנוחה',calibrated:!!this.ref,tilt:Math.round(tilt),kneeGapPct:Math.round(kneeGap/len*100)};
+        this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0; this.kneeLow=[null,null];
+        this.msg='הספירה כבויה - לא בתנוחת התחלה. עברו לתנוחת סמיכה עליונה: גוף אופקי, ידיים ישרות';
+        return false;
+      }
+    } else this.orientBadSince=null;
+    // Rule 1: only the toe tips touch the floor - the heel must sit clearly above the toes.
+    const footSide=[{he:29,to:31},{he:30,to:32}].filter(f=>vis(lm,f.he)>=0.3 && vis(lm,f.to)>=0.3);
+    if(!footSide.length){ return this.pause(now,'צריך לראות את כפות הרגליים כדי לבדוק שרק קצות האצבעות על הרצפה'); }
+    // v27: clear the tracking-loss timer only AFTER all visibility gates pass.
+    // Clearing it before the knee gate restarted every pause at zero and kept stale calibration.
+    if(this.suspendedSince!=null && now-this.suspendedSince>800 && this.rep) this.rep.gap=true;
+    this.suspendedSince=null;
+    // v31: heel-above-toes also judged in projection-free 3D (world landmarks against
+    // the calibrated vertical), so a low or diagonal camera that compresses the foot's
+    // vertical extent in the image does not false-fail the toe-support check. The image
+    // check stays the standard; 3D can only confirm, and a real flat foot fails both.
+    let feet3OK=false;
+    {
+      const vNow=this.ref&&this.ref.vertical?this.ref.vertical:null, wlF=context.worldLandmarks;
+      if(vNow&&wlF){
+        const wg=i=>(wlF[i]&&vis(lm,i)>=0.5&&(wlF[i].visibility==null||wlF[i].visibility>=0.5))?wlF[i]:null;
+        const S3=wg(11)||wg(12), H3=wg(23)||wg(24);
+        if(S3&&H3){
+          const wt=Math.hypot(S3.x-H3.x,S3.y-H3.y,S3.z-H3.z);
+          if(wt>0.05) feet3OK=footSide.some(f=>{ const T=wg(f.to),He=wg(f.he); if(!T||!He) return false; const lift=(T.x-He.x)*vNow.x+(T.y-He.y)*vNow.y+(T.z-He.z)*vNow.z; return lift>=R.toeHeelLift*wt; });
+        }
+      }
+    }
+    const feetOK=footSide.some(f=>(p[f.to].y-p[f.he].y)>=R.toeHeelLift*len)||feet3OK;
+    // Rule 3: one straight line from shoulders to heels, leaning upward (heels lower).
+    const legs=[[11,23,25,27],[12,24,26,28]].map(([sh,hp,kn,an])=>({
+      hip:[sh,hp,kn].every(i=>vis(lm,i)>=0.3)?angleDeg(p[sh],p[hp],p[kn]):null, knee:[hp,kn,an].every(i=>vis(lm,i)>=0.3)?angleDeg(p[hp],p[kn],p[an]):null
+    }));
+    // v26: a low camera near the feet foreshortens 2D leg angles. A leg also counts as straight when the
+    // 3D (world) angles say straight with NO slack. Needs all joints visible. Knee-on-floor is judged separately by height.
+    const wl=context.worldLandmarks;
+    const ang3=(A,B,C)=>{ const u=[A.x-B.x,A.y-B.y,A.z-B.z], v=[C.x-B.x,C.y-B.y,C.z-B.z]; const nu=Math.hypot(...u), nv=Math.hypot(...v); if(!nu||!nv) return null; return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(nu*nv))))*180/Math.PI; };
+    const legs3=[[11,23,25,27],[12,24,26,28]].map(([sh,hp,kn,an])=>{
+      if(!wl||![sh,hp,kn,an].every(i=>wl[i]&&vis(lm,i)>=0.5&&(wl[i].visibility==null||wl[i].visibility>=0.5))) return null;
+      const h=ang3(wl[sh],wl[hp],wl[kn]), k=ang3(wl[hp],wl[kn],wl[an]);
+      return (h==null||k==null)?null:{hip:h,knee:k};
+    });
+    const legOK=legs.map((g,i)=>{ if(!legActive[i]) return true;
+      if(g.hip>=R.straightHip-R.slack && g.knee>=R.straightKnee-R.slack) return true;
+      const g3=legs3[i]; return !!(g3 && g3.hip>=R.straightHip && g3.knee>=R.straightKnee && g.hip>=110 && g.knee>=110); }); // 2D far too bent (<110) = conflict, do not trust 3D
+    // Same angle thresholds as v15, applied independently. A short run of bad samples
+    // invalidates the WHOLE cycle, even if the athlete straightens that leg later.
+    // Require time AND 3 samples, so one landmark jump cannot invalidate a rep.
+    // v30: kneeling folds the hip-ankle line far below its calibrated straight-leg
+    // length, and hips/ankles are tracked much more reliably than knees. This catches
+    // a kneeling "push-up" even with BOTH knees hidden - coverage v29 could only give
+    // when the knee point was measured. A single dropped knee with the hips up keeps
+    // the line length, so a normal-length line never clears a visible low knee, and a
+    // short tracking burst cannot convict (time AND samples AND raw high visibility).
+    const legLine=[0,1].map(i=>{
+      const base=this.ref&&this.ref.legLine?this.ref.legLine[i]:null;
+      const hp=legIdx[i][0], an=legIdx[i][2];
+      if(!base||vis(rawLm,hp)<0.5||vis(rawLm,an)<0.5) return null;
+      return Math.hypot(p[hp].x-p[an].x,p[hp].y-p[an].y)/base.d;
+    });
+    legLine.forEach((ratio,i)=>{
+      const folded=ratio!=null&&ratio<R.foldMaxRatio;
+      if(!folded) this.legFold[i]=null;
+      else if(this.legFold[i]) this.legFold[i].frames++;
+      else this.legFold[i]={since:now,frames:1};
+    });
+    const foldFault=this.legFold.some(q=>q && q.frames>=R.foldFrames && now-q.since>=R.foldMs);
+    legOK.forEach((ok,i)=>{
+      const impossible=legLine[i]!=null&&legLine[i]<0.5; // femur+shin cannot halve: sensor garbage, not a bent leg
+      if(ok || !legActive[i] || impossible) { if(!impossible) this.legBad[i]=null; }
+      else if(this.legBad[i]) this.legBad[i].frames++;
+      else this.legBad[i]={since:now,frames:1};
+    });
+    const legFault=this.legBad.some(q=>q && q.frames>=R.legBadFrames && now-q.since>=R.legBadMs);
+    // Depth of the descent: interior elbow angle of the better-seen arm, median of the
+    // last 3 frames so one noisy frame cannot count or break a rep.
+    const elL=angleDeg(p[11],p[13],p[15]), elR=angleDeg(p[12],p[14],p[16]);
+    const vL=vis(lm,11)+vis(lm,13)+vis(lm,15), vR=vis(lm,12)+vis(lm,14)+vis(lm,16);
+    // v31: at a diagonal camera angle the 2D elbow foreshortens (a real deep bend reads
+    // shallow), which rejected honest reps unless the phone sat at an exact side view.
+    // The 3D world-landmark angle is projection-free, so depth is judged the same from
+    // any camera angle; 2D stays the fallback when world data is missing or weak.
+    const e3d=(a,b,c)=>{ if(!wl||![a,b,c].every(i=>wl[i]&&vis(lm,i)>=0.5&&(wl[i].visibility==null||wl[i].visibility>=0.5))) return null; return ang3(wl[a],wl[b],wl[c]); };
+    const el3L=e3d(11,13,15), el3R=e3d(12,14,16);
+    const pickA=vL>=vR?{d2:elL,d3:el3L}:{d2:elR,d3:el3R};
+    const elb=pickA.d3!=null?pickA.d3:pickA.d2;
+    this.elbSrc=pickA.d3!=null?'3D':'2D';
+    const rawElb2=vL>=vR?angleDeg({x:rawLm[11].x*aspect,y:rawLm[11].y},{x:rawLm[13].x*aspect,y:rawLm[13].y},{x:rawLm[15].x*aspect,y:rawLm[15].y}):angleDeg({x:rawLm[12].x*aspect,y:rawLm[12].y},{x:rawLm[14].x*aspect,y:rawLm[14].y},{x:rawLm[16].x*aspect,y:rawLm[16].y});
+    // v31: raw 3D elbow joins the fast-deep-rep path. The smoothed 3D angle lags a
+    // brief bottom; the raw 2D angle foreshortens at a diagonal camera. The raw 3D
+    // angle has neither problem, and the shoulder-drop gate still applies, so a noisy
+    // frame alone cannot count a shallow rep.
+    let rawElb=rawElb2;
+    { const rw=this.rawWl; const rv=i=>vis(rawLm,i)>=0.5;
+      if(rw){ const r3=(a,b,c)=>{ if(![a,b,c].every(i=>rw[i]&&rv(i)&&(rw[i].visibility==null||rw[i].visibility>=0.5))) return null; return ang3(rw[a],rw[b],rw[c]); };
+        const rl=vL>=vR?r3(11,13,15):r3(12,14,16); if(rl!=null&&rl<rawElb) rawElb=rl; } }
+    this.hist.push(elb); while(this.hist.length>3) this.hist.shift();
+    const med=arr=>{const x=arr.slice().sort((m,n)=>m-n);return x[Math.floor(x.length/2)];};
+    const elbow=slowFps?elb:med(this.hist); // slow camera (<~12fps): median of 3 frames would smear a whole rep
+    const depth=Math.max(0,180-elbow);
+    // Rest means staying STILL, not just being low: a rep passes through the floor zone on
+    // the way down and up (however slowly) and that transit is not rest; only parking low
+    // is. "Still" = the elbow angle and the hip position barely moved over a short window.
+    // Elbow leads: during any real descent or ascent it changes steadily, parked it does
+    // not. The hip range is a generous backstop so landmark noise alone cannot read as
+    // movement.
+    this.stillTrail=this.stillTrail||[];
+    this.stillTrail.push({t:now,e:elbow,x:h.x,y:h.y});
+    while(this.stillTrail.length>2 && now-this.stillTrail[0].t>R.stillWinMs) this.stillTrail.shift();
+    let still=true;
+    if(this.stillTrail.length>=4){
+      let e0=1e9,e1=-1e9,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(const q of this.stillTrail){ if(q.e<e0)e0=q.e; if(q.e>e1)e1=q.e; if(q.x<x0)x0=q.x; if(q.x>x1)x1=q.x; if(q.y<y0)y0=q.y; if(q.y>y1)y1=q.y; }
+      still=(e1-e0)<=R.stillElbowDeg && Math.hypot(x1-x0,y1-y0)<=R.stillMoveFrac*len;
+    }
+    // Tom's knee rule: a knee RESTING on the floor invalidates the rep; a knee close to
+    // the floor during a normal rep is fine. Height is measured against the feet in the
+    // same frame (toe tips sit on the floor; heels and ankles ride higher on toe support).
+    // The knee landmark is the joint CENTER: true contact reads about 0-3cm above the
+    // feet-based floor, so a 3.5cm line separates resting from a hover held at 4cm or
+    // more, and contact must persist (time AND samples) to count as resting. A hover held
+    // below ~4cm and a feather-light touch sit inside pose noise; that residual zone is
+    // accepted and reported, not hidden. A bent resting knee is caught by the straight-leg
+    // rule anyway - this height check is the backstop for straight-leg knee drops.
+    // Heights come from world landmarks when calibrated, else from the image (see above).
+    const vertical=this.ref&&this.ref.vertical?this.ref.vertical:null;
+    const jh=idx=>pushupJointHeight(vertical?context.worldLandmarks:null,lm,vertical,idx,p,len);
+    const kneeH=[25,26].map((k,i)=>observedKnees[i]?jh(k):null);
+    const hipHs=this.ref?[23,24].map(k=>jh(k)).filter(v=>v!=null):[];
+    const hipH=hipHs.length?hipHs.reduce((a,b)=>a+b,0)/hipHs.length:null;
+    // Two different faults, kept separate:
+    // (a) Knee-only rest (kneeling): knee at floor level (6.5cm) while NOT at the deep
+    //     bottom. At the deep bottom the same line stays active only as clear contact
+    //     (about 4cm) or as a one-knee drop versus the other knee (see below) - a valid
+    //     hovering knee at ~7.5cm stays clear of both.
+    // (b) Lying flat: knees AND hips low together AND the body parked (still). Transit
+    //     through the low zone, however slow, is not rest; 600ms parked low rejects the
+    //     rep, under Tom's own 1s limit for staying down.
+    const inDeep=elbow<=R.elbowBottom;
+    let flatNow=false;
+    kneeH.forEach((kh,i)=>{
+      if(kh==null){ const q=this.kneeLow[i]; if(q){ q.miss=(q.miss||0)+1; if(q.miss>2) this.kneeLow[i]=null; } return; } // unknown frame is not contact evidence; brief flicker does not erase an ongoing rest
+      const flat=(kh<=R.kneeFlatM && hipH!=null && hipH<=R.hipFlatM && still);
+      if(flat) flatNow=true;
+      // v21: the knee check follows the knee through the WHOLE rep, including the deep
+      // bottom (v20 switched it off there and a knee rested at the bottom passed). A
+      // valid deep rep hovers BOTH knees about 7.5cm up (pose noise ~2cm), so at the
+      // bottom "resting" means CLEAR contact (~4cm, below hover-minus-noise) or one knee
+      // markedly lower than the other (4cm+) - a real rep lowers both knees together, a
+      // rested knee drops alone. Clear contact is flagged faster (150ms / 3 frames): a valid
+      // hovering knee essentially never reads that low, so the extra speed is safe. The
+      // softer signals (the plain 6.5cm line and the one-knee drop) keep the original
+      // 350ms / 4-frame persistence so noise cannot stack up. Outside the bottom the
+      // 6.5cm line applies unchanged.
+      const other=kneeH[1-i];
+      const hard=kh<=R.kneeContactM;
+      const low=kh<=R.kneeRestM && (!inDeep || hard || (other!=null && other-kh>=R.kneeAsymM));
+      if(!low) this.kneeLow[i]=null;
+      else if(this.kneeLow[i]){ this.kneeLow[i].frames++; this.kneeLow[i].miss=0; this.kneeLow[i].hard=this.kneeLow[i].hard&&hard; }
+      else this.kneeLow[i]={since:now,frames:1,hard};
+    });
+    // v30d: torso rest convicted on the HIPS alone at clear floor contact (<=4cm, the
+    // same clear-contact line and persistence as knees), independent of knee height.
+    // Active inside the allowed bottom window too: pausing down is allowed, parking the
+    // torso on the floor is not. A valid bottom hovers hips well above 4cm.
+    if(hipH!=null && hipH<=R.kneeContactM){ if(this.hipHard) this.hipHard.frames++; else this.hipHard={since:now,frames:1}; }
+    else this.hipHard=null;
+    const torsoRest=this.hipHard && this.hipHard.frames>=R.kneeContactFrames && now-this.hipHard.since>=R.kneeContactMs;
+    const kneeRest=torsoRest || this.kneeLow.some(q=>q && ((q.frames>=R.kneeRestFrames && now-q.since>=R.kneeRestMs) || (q.hard && q.frames>=R.kneeContactFrames && now-q.since>=R.kneeContactMs)));
+    const actLegs=legs.filter((g,i)=>legActive[i]);
+    const hipAng=Math.min(...actLegs.map(g=>g.hip)), kneeAng=Math.min(...actLegs.map(g=>g.knee));
+    const straightMeasured=legActive.some(Boolean);
+    const straightOK=this.state==='top'?(straightMeasured?!!legOK[this.primaryLeg]:!!this.ref):legOK.every(Boolean);
+    const heelY=footSide.reduce((a,f)=>a+p[f.he].y,0)/footSide.length;
+    const inclineOK=(heelY-s.y)>=R.shoulderAboveHeel*len;
+    // Rule 5, judged only near the bottom where the top-down projection is meaningful.
+    const abd=(!this.wide && context.worldLandmarks && this.ref && this.ref.vertical && elbow<R.abdElbow)?pushupAbduction(context.worldLandmarks,lm,this.ref.vertical):null;
+    const abdOK=abd==null || abd.every(v=>v>=R.abdMin-R.abdSlack && v<=R.abdMax+R.abdSlack);
+    this.dbg={state:this.state,calibrated:!!this.ref,tilt:Math.round(tilt),kneeGapPct:Math.round(kneeGap/len*100),elbow:Math.round(elbow),elbSrc:this.elbSrc||'-',depth:Math.round(depth),hip:Math.round(hipAng),knee:Math.round(kneeAng),abd:abd?abd.map(v=>Math.round(v)).join(','):'-',feetOK,inclineOK,straightOK,straightMeasured,knees:legs.map((g,i)=>legClear[i]?Math.round(g.knee)+(legActive[i]?'*':''):'unknown').join(','),legFault,fold:foldFault,kneeH:kneeH.map(v=>v==null?'-':Math.round(v*100)).join(','),hipH:hipH==null?'-':Math.round(hipH*100),kneeRest,legMode:this.legMode,primaryLeg:this.primaryLeg===0?'L':'R',peak:this.rep?Math.round(this.rep.peak):0,drop:this.rep?+this.rep.dropMax.toFixed(2):0,still,flatMs:this.rep?Math.round(this.rep.flatMax||0):0,phoneMotion:!!moving};
+    if(this.state==='top'){
+      const wy=(vis(lm,15)>=0.3&&vis(lm,16)>=0.3)?(p[15].y+p[16].y)/2:(vis(lm,15)>=0.3?p[15].y:p[16].y);
+      const armsDown=(wy-s.y)>=R.armDownFrac*len;
+      const startBlocks=[elbow<R.elbowTop?'ישרו את היד הגלויה':null,!straightOK?'ישרו את הרגל הגלויה ואת קו הגב':null,!feetOK?'הרימו את העקב: תמיכה בקצות האצבעות':null,!inclineOK?'הרימו את הכתפיים מעל גובה העקבים':null,!armsDown?'כפות הידיים צריכות לתמוך מתחת לכתפיים':null,kneeRest?'הרימו את הברך מהרצפה':null,foldFault?'ישרו את הרגליים - לא על הברכיים':null].filter(Boolean);
+      this.dbg.startBlocks=startBlocks.join(' | ')||'none';
+      const topPose=!startBlocks.length;
+      if(topPose) this.lastTopAt=now;
+      // v25: arming tolerates landmark jitter. A single bad frame no longer restarts the
+      // wait: the start pose must hold for stableMs with at least 70% of frames valid.
+      this.topWin.push({t:now,ok:topPose}); while(this.topWin.length>1 && now-this.topWin[0].t>R.stableMs+150) this.topWin.shift();
+      const okFrac=this.topWin.filter(q=>q.ok).length/this.topWin.length;
+      if(topPose){
+        this.bStats.push({s:{...s},h:{...h},len}); while(this.bStats.length>15) this.bStats.shift();
+        const stable=this.topWin.length>=4 && now-this.topWin[0].t>=R.stableMs && okFrac>=0.7;
+        if(stable && !this.ref && (!context.worldLandmarks || pushupVertical(context.worldLandmarks,lm))){
+          const n=this.bStats.length, last=this.bStats[n-1];
+          const drift=Math.max(...this.bStats.map(f=>Math.hypot(f.h.x-last.h.x,f.h.y-last.h.y)))/len;
+          if(drift<=0.2){ this.ref={len:last.len,s:last.s,h:last.h,vertical:pushupVertical(context.worldLandmarks,lm)||null};
+          this.ref.legLine=[0,1].map(i=>{const [hp,kn,an]=legIdx[i]; if(vis(rawLm,hp)>=0.5&&vis(rawLm,an)>=0.5){const d=Math.hypot(p[hp].x-p[an].x,p[hp].y-p[an].y); return d>0.05?{d}:null;} return null;}); }
+          else this.bStats.shift();
+        }
+        if(now>=(this.holdUntil||0)) this.msg=this.ref?'מוכן. בדיקה לפי מה שגלוי מהצד'+sensorNote:'מכייל לבד: החזיקו תנוחת סמיכה עליונה עם ידיים ישרות'+sensorNote;
+      } else {
+        if(okFrac<0.5){ this.bStats=[]; }
+        if(now>=(this.holdUntil||0)) this.msg=(this.ref?'חזרו לתנוחת ההתחלה: ':'תנוחת התחלה: ')+(startBlocks[0]||'החזיקו לרגע')+sensorNote;
+      }
+      // v30c: arming requires CURRENT raw core-body support (shoulders, hips, one
+      // elbow at raw visibility). Held estimates can smooth tracking, but a body
+      // whose core has dropped out of frame must not open a rep on stale data.
+      // Knees stay out of this gate: hidden knees remain unknown, never required.
+      const coreRaw=vis(rawLm,11)>=0.5&&vis(rawLm,12)>=0.5 && (vis(rawLm,13)>=0.5||vis(rawLm,14)>=0.5) && (vis(rawLm,23)>=0.5||vis(rawLm,24)>=0.5); // one hip suffices: the far hip is legitimately hidden in a side view
+      if(this.ref && coreRaw && now-this.lastTopAt<=R.startFreshMs && (elbow<=R.elbowTop-12 || rawElb<=R.elbowTop-6)){
+        this.state='rep';
+        this.rep={t0:now,peak:0,minElbow:180,rawMinElbow:180,dropMax:0,bottomMs:0,lastT:now,frames:0,straightBad:0,straightMeas:0,feetBad:0,abdBad:0,abdMeas:0,phoneMoved:false,gap:false,tooLong:false,legFault,legsUnverified:false,kneeRest:false,minHip:999,minKnee:999};
+        if(this.wide) this.rep.wideSamples=[];
+        this.msg='רדו עד שהחזה כמעט נוגע ברצפה';
+      }
+      return false;
+    }
+    // state === 'rep'
+    const r=this.rep, dt=Math.min(200,now-r.lastT); r.lastT=now; r.frames++;
+    if(legFault||foldFault) r.legFault=true;
+    if(hipAng<r.minHip) r.minHip=hipAng; if(kneeAng<r.minKnee) r.minKnee=kneeAng;
+    if(kneeRest) r.kneeRest=true;
+    // Lying on the floor. A full-depth tap and a lie-down look almost the same in a side
+    // view (knees and hips end up low either way), and a slow VALID rep also lingers in
+    // that zone - so height and raw time cannot tell them apart. What differs is parking:
+    // flatNow only accumulates while the hips are still (see above), and 600ms of parked
+    // low rejects the rep. Residual hole, stated to Tom: a lie-down held under ~0.6s can
+    // still pass, because it is indistinguishable from his own slow deep reps.
+    // v30b: Tom's Nov-15 rule allows up to 1s paused at the bottom. That pause is
+    // not parking on the floor: flat-rest evidence does not build during the allowed
+    // bottom window. The rep already fails on its own past downHoldMs (tooLong).
+    const inAllowedBottom=elbow<=R.elbowBottom && !r.tooLong;
+    if(flatNow && !inAllowedBottom){ if(r.flatSince==null) r.flatSince=now; r.flatLast=now; r.flatMax=Math.max(r.flatMax||0,now-r.flatSince); }
+    else if(inAllowedBottom) r.flatSince=null;
+    else if(r.flatSince!=null && now-(r.flatLast||now)>R.flatGraceMs) r.flatSince=null;
+    if(elbow<r.minElbow) r.minElbow=elbow;
+    if(rawElb<r.rawMinElbow) r.rawMinElbow=rawElb; // v22: unsmoothed deepest frame (fast taps)
+    if(this.ref && this.ref.len>0){ const drop=(s.y-this.ref.s.y)/this.ref.len; if(drop>r.dropMax) r.dropMax=drop;
+      const dropRaw=((rawFloorY(11)+rawFloorY(12))/2-this.ref.s.y)/this.ref.len; if(dropRaw>r.dropMax) r.dropMax=dropRaw;
+      const dropRawHip=((rawFloorY(23)+rawFloorY(24))/2-this.ref.h.y)/this.ref.len; if(dropRawHip>r.dropMax) r.dropMax=dropRawHip; }
+    if(depth>r.peak) r.peak=depth;
+    if(elbow<=R.elbowBottom){ if(r.bottomSince==null) r.bottomSince=now; r.bottomMs+=dt; if(r.bottomMs>=R.downHoldMs || now-r.bottomSince>=R.downHoldMs) r.tooLong=true; }
+    { const evidence=legActive.some((a,i)=>a && !(legLine[i]!=null&&legLine[i]<0.5));
+      if(straightMeasured && evidence){ r.straightMeas++; if(!straightOK) r.straightBad++; } }
+    if(!feetOK) r.feetBad++;
+    if(abd!=null){ r.abdMeas++; if(!abdOK) r.abdBad++; }
+    if(this.wide && Math.min(elbow,rawElb)<=WIDE_PUSHUP.elbowNearBottom){
+      const sample=widePushupSample(wideWorld,wideImage,aspect);
+      if(sample && sample.elbow<=WIDE_PUSHUP.elbowNearBottom){
+        r.wideSamples.push(sample);
+        this.dbg.abd=Math.round(sample.angle)+'° | רחב 82°–92°'+(sample.sideCue?' | זרוע מקוצרת מהצד':'');
+      }
+    }
+    if(now-r.t0>R.maxRepMs){ this.state='top'; this.rep=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.kneeLow=[null,null]; this.msg='חזרה ארוכה מדי. חזרו לתנוחת ההתחלה והתחילו חזרה חדשה'; return false; }
+    if(elbow>=R.elbowTop){
+      const fr=Math.max(1,r.frames);
+      let why='';
+      // v22 depth: the median-of-3 smoothing under-reads a fast tap to the floor (the
+      // bottom can last only 1-2 frames), which falsely rejected reps that DID reach
+      // the floor. So depth also passes on one clearly-deep raw frame (10 degrees past
+      // the line, beyond pose noise) - and the shoulder-drop gate still applies either
+      // way, so a single noisy frame alone cannot count a shallow rep.
+      const rawDeep=r.rawMinElbow<=R.elbowBottom-5;
+      if((r.minElbow>R.elbowBottom && !rawDeep) || r.dropMax<(rawDeep?R.shoulderDrop*0.8:R.shoulderDrop)) why='החזה לא הגיע כמעט לרצפה (עומק שיא '+Math.round(Math.max(r.peak,180-r.rawMinElbow))+'°)';
+      else if(r.phoneMoved) why='חיישן הטלפון זיהה תנועה במהלך החזרה';
+      else if(r.tooLong) why='נשארתם למטה יותר משניה. דחפו חזרה מיד';
+      else if(r.kneeRest || pushupLyingFlat(r,R)) why='הגוף או הברך נשענו על הרצפה במהלך החזרה. רק קצות האצבעות והידיים נוגעים ברצפה';
+      else if(r.gap) why='המעקב נקטע באמצע החזרה';
+      else if(r.legFault) why='הרגליים חייבות להיות ישרות, בלי ברך על הרצפה ('+Math.round(r.minHip)+'°/'+Math.round(r.minKnee)+'°)';
+      else if(r.straightMeas>0 && r.straightBad/r.straightMeas>0.5) why='הגוף לא נשאר בקו ישר מהכתפיים לעקבים';
+      else if(r.feetBad/fr>R.gateFracFeet) why='רק קצות האצבעות על הרצפה - לא העקב או שאר כף הרגל';
+      else if(this.wide){
+        const shape=widePushupResult(r.wideSamples);
+        if(shape.status==='unknown') why='לא היה אפשר למדוד את זווית הזרוע ביחס לגוף בתחתית. הציבו את הטלפון מהצד ושמרו כתף ומרפק בתמונה';
+        else if(shape.status==='outside') why='זווית הזרוע ביחס לגוף בתחתית צריכה להיות בין 82 ל-92 מעלות ('+Math.round(shape.angle)+'° נמדדו)';
+      }
+      else if(r.abdMeas>0 && r.abdBad/r.abdMeas>R.gateFrac) why='המרפקים צריכים להיות 30°-60° מהגוף (במבט מלמעלה)';
+      // In a true side view the top-down arm angle can be unmeasurable. Unknown is shown, not invented or a count veto.
+      // v22: no minimum rep time and no wait between reps (Tom: "no limit on how fast").
+      // A count can only happen once per full down-and-up cycle - after counting, the
+      // state machine is back at the top and a new descent must start before anything
+      // can count again - so the shared 550ms between-reps debounce the other
+      // exercises use is not needed here and would silently drop full fast reps.
+      const ok=!why;
+      this.lastReject=ok?'נספר (עומק '+Math.round(Math.max(r.peak,180-r.rawMinElbow))+'°)':('לא נספר: '+why);
+      this.msg=ok?'חזרה נספרה!':(r.kneeRest||pushupLyingFlat(r,R)?'לא נספר: זוהתה ברך או גוף על הרצפה':'לא נספר: '+why);
+      this.state='top'; this.rep=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.kneeLow=[null,null]; this.holdUntil=now+R.holdMs; this.lastTopAt=now;
+      if(ok) return this.countRep(now);
+      return false;
+    }
+    this.msg=(r.kneeRest||pushupLyingFlat(r,R))?'החזרה לא תיספר: ברך נשענה על הרצפה. הרימו אותה':r.legFault?'החזרה לא תיספר: ישרו את שתי הרגליים ואל תניחו ברך על הרצפה':r.minElbow<=R.elbowBottom?(r.tooLong?'דחפו חזרה למעלה עכשיו':'כעת חזרו למעלה'):'רדו עד שהחזה כמעט נוגע ברצפה (עומק '+Math.round(depth)+'°)';
+    return false;
+  }
+}
+function renderPushupDebug(d){
+  const wm=document.getElementById('workoutMsg');
+  if(wm){ wm.style.fontSize='15px'; wm.style.fontWeight='700'; wm.style.color=(d.ref && !/לא נספר|כבויה|זז|נקטע|מושהית|צריך לראות/.test(d.msg||''))?'#00e676':'#ffab40'; wm.style.padding='8px'; }
+  const o=document.getElementById('situpDebug'); if(!o||o.hidden) return;
+  const g=d.dbg||{}, f=v=>v===undefined?'-':(v?'OK':'FAIL');
+  const q=pushupTracking, fps=q&&q.frameGaps.length?Math.round(1000/q.median(q.frameGaps)):null;
+  o.textContent=[(d.wide?'v33 wide':'v31 angle3d+flip')+' | '+(q?(q.model===2?'heavy':'standard')+' '+q.phase:'standard')+' | fps '+(fps??'-'),
+   'calibrated '+(g.calibrated?'yes':'no')+' | leg '+(g.primaryLeg??'-')+' | '+(g.legMode??'-'),
+   'start checks: '+(g.startBlocks??g.state??'-'),
+   'knee cm L/R '+(g.kneeH??'-')+' | contact '+(g.kneeRest?'YES':'no')+' | hidden = UNKNOWN',
+   'elbow '+(g.elbow??'-')+(g.elbSrc?' '+g.elbSrc:'')+' / depth80; drop '+(g.drop??'-')+'/0.30 | straight '+(g.straightMeasured?f(g.straightOK):'unknown')+' toes '+f(g.feetOK),
+   'last: '+d.lastReject,
+   'partial frames '+d.partialFrames+' | knees '+(g.knees??'-')+' | hip '+(g.hip??'-')+' | tilt '+(g.tilt??'-'),
+   'arm angle '+(g.abd??'unknown')+' | flat ms '+(g.flatMs??'-')+' | motion '+(g.phoneMotion?'YES':'no'),
+   pushupTrackingText()].join('\n');
 }
 class JumpingJackDetector extends BaseDetector{
   update(lm, now){
@@ -861,8 +1582,8 @@ class HighKneesDetector extends BaseDetector{
 }
 // Sit-ups use a calibrated side view. Camera geometry estimates contact, not pressure.
 // Knee convention is deliberately a single setting, pending the user's definition.
-const SITUP_RULES={kneeConvention:'interior',kneeMin:20,kneeMax:60,kneeSlack:8,rise:60,riseSlack:0,bottom:25,contactTolerance:0.22,footTolerance:0.25,handFactor:0.9,failHoldMs:350,stableMs:1000};
-const phoneMotion={lastEvent:0,lastVector:null,movingUntil:0,status:'unavailable'};
+const SITUP_RULES={kneeConvention:'interior',kneeMin:20,kneeMax:85,kneeSlack:3,rise:40,riseSlack:0,bottom:25,contactTolerance:0.22,heelVertical:0.16,heelHorizontal:0.28,kneeMove:0.28,handFactor:0.9,failHoldMs:350,stableMs:700,kneeDrift:35};
+const phoneMotion={lastEvent:0,lastVector:null,movingUntil:0,movingUntilHard:0,status:'unavailable'};
 function readPhoneMotion(e){
   const now=performance.now(), a=e.accelerationIncludingGravity, r=e.rotationRate;
   if(!a || ![a.x,a.y,a.z].every(Number.isFinite)) return;
@@ -870,7 +1591,39 @@ function readPhoneMotion(e){
   const change=prev?Math.hypot(...v.map((x,i)=>x-prev[i])):0;
   const spin=r?Math.max(Math.abs(r.alpha||0),Math.abs(r.beta||0),Math.abs(r.gamma||0)):0;
   if(change>0.65 || spin>8) phoneMotion.movingUntil=now+650;
+  if(change>1.4 || spin>25) phoneMotion.movingUntilHard=now+700;
   phoneMotion.lastVector=v; phoneMotion.lastEvent=now; phoneMotion.status='active';
+  watchPhoneFlip(v);
+}
+// v31: physical 180 flip. The OS never reports portrait-180, so gravity decides:
+// sustained strong -y means upside down, strong +y means normal, flat or mid values
+// keep the current state. 900ms dwell so handling the phone never flips the UI by
+// accident. The manual button overrides auto for the rest of the session.
+const flipCtl={flipped:false,override:false,cand:null,since:0,side:0};
+function applyFlip(f){
+  flipCtl.flipped=f;
+  if(typeof document==='undefined'||!document.body) return;
+  document.body.classList.toggle('flip180',f);
+}
+function turnWorkoutSideways(){
+  flipCtl.override=true;
+  applyFlip(false);
+  flipCtl.side=flipCtl.side===0?90:flipCtl.side===90?-90:0;
+  document.body.style.setProperty('--side-angle',flipCtl.side+'deg');
+  document.body.classList.toggle('side90',flipCtl.side!==0);
+  const turn=document.getElementById('btnFlipScreen');
+  turn.textContent=flipCtl.side===0?'🔄 סובב מסך 90°':flipCtl.side===90?'🔄 לצד השני':'🔄 החזר מסך';
+  turn.setAttribute('aria-pressed', String(flipCtl.side!==0));
+  fitCameraFrame();
+}
+function watchPhoneFlip(v){
+  if(flipCtl.override||typeof document==='undefined'||!document.body) return;
+  const now=performance.now(), ay=v[1], az=v[2];
+  if(Math.abs(az)>Math.abs(ay)){ flipCtl.cand=null; return; } // lying flat: no decision
+  const want=ay<-6?true:(ay>6?false:null);
+  if(want==null||want===flipCtl.flipped){ flipCtl.cand=null; return; }
+  if(flipCtl.cand!==want){ flipCtl.cand=want; flipCtl.since=now; return; }
+  if(now-flipCtl.since>=900) applyFlip(want);
 }
 async function enableSitupMotion(){
   try{
@@ -896,11 +1649,12 @@ function situpWorldTorso(world,lm){
   return len>=0.10 && len<=0.90 ? {unit:v.map(n=>n/len),len} : null;
 }
 class SitupDetector extends BaseDetector{
-  reset(){ super.reset(); this.ref=null; this.calibrating=false; this.stableSince=null; this.stablePose=null; this.invalid=''; this.lastSeen=null; this.suspendedSince=null; this.peak=0; this.failSince={}; this.dbg={state:'ממתין'}; this.lastReject='-'; }
-  beginCalibration(){ this.reset(); this.calibrating=true; this.msg='שכבו על הרצפה ללא תנועה לשנייה. גב ובסיס הצוואר על המזרן, כל הגוף נראה מהצד.'; }
+  reset(){ super.reset(); this.ref=null; this.calibrating=false; this.state='bottom'; this.hist=[]; this.angHist=[]; this.bottomSince=null; this.lastFlatAt=null; this.rep=null; this.suspendedSince=null; this.invalid=''; this.dbg={state:'ממתין'}; this.lastReject='-'; this.lastSeen=null; this.movementHistory=[]; }
+  // The button now only forgets the learned floor position. Calibration happens by itself at the bottom of every rep.
+  beginCalibration(){ this.reset(); this.calibrating=true; this.msg='פשוט התחילו: שכבו שטוח לרגע ואז בצעו כפיפות. האפליקציה לומדת לבד את מיקום הרצפה.'; }
   pause(now,reason){
     if(this.suspendedSince==null) this.suspendedSince=now;
-    if(this.ref && now-this.suspendedSince>800) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
+    if(this.rep && now-this.suspendedSince>800) this.rep.gap=true;
     this.msg=reason; return false;
   }
   update(lm,now,context={}){
@@ -908,132 +1662,190 @@ class SitupDetector extends BaseDetector{
     const moving=context.moving!==undefined?context.moving:now<phoneMotion.movingUntil;
     const sensorLive=phoneMotion.lastEvent && now-phoneMotion.lastEvent<1500;
     const sensorNote=sensorLive?'':' | חיישן תנועה לא זמין: יציבות מוערכת בתמונה בלבד';
-    if(!this.calibrating && !this.ref){ this.msg='הניחו טלפון יציב בגובה הרצפה, צלמו מהצד ולחצו כיול. מגע ברצפה מוערך מהתמונה בלבד.'+sensorNote; return false; }
-    if(moving){ if(this.calibrating){this.stableSince=null;this.stablePose=null;} return this.pause(now,'הטלפון זז. הספירה מושהית עד שיתייצב'); }
-    // Both legs, both hands and ears must be visible. Never count a held/stale pose.
-    const ids=[7,8,11,12,15,16,23,24,25,26,27,28,29,30,31,32];
-    // Side view: the far-side limb is often hidden. Accept a pair if one side is clearly visible and mirror it.
+    if(moving){ if(this.rep) this.rep.phoneMoved=true; this.bottomSince=null; return this.pause(now,'חיישן הטלפון זיהה תנועה. הספירה מושהית עד שיתייצב'); }
+    // Required: torso, knees and ankles. Far-side limb is often hidden in a side view, so mirror a pair when one side is clear.
     if(lm){ lm=lm.map(q=>q); for(const [a,b] of [[7,8],[11,12],[15,16],[23,24],[25,26],[27,28],[29,30],[31,32]]){
       const va=lm[a]?vis(lm,a):0, vb=lm[b]?vis(lm,b):0;
       if(va>=0.3 && vb<0.3) lm[b]=lm[a]; else if(vb>=0.3 && va<0.3) lm[a]=lm[b]; } }
-    if(!lm || ids.some(i=>!lm[i] || vis(lm,i)<0.3)){
-      this.dbg={state:'חסר נראות: אחד הצדדים לא נראה'};
-      if(this.calibrating){ this.stableSince=null; this.stablePose=null; }
-      return this.pause(now,'צריך לראות את שתי הרגליים, כפות הרגליים, הידיים והראש. הזיזו מעט את זווית הצילום');
+    const need=[11,12,23,24,25,26,27,28];
+    if(!lm || need.some(i=>!lm[i] || vis(lm,i)<0.3)){
+      this.dbg={state:'חסר נראות'}; this.bottomSince=null;
+      return this.pause(now,'צריך לראות מהצד את הכתפיים, הירכיים, הברכיים והקרסוליים. הזיזו מעט את זווית הצילום');
     }
-    if(this.lastSeen!=null && now-this.lastSeen>800 && this.ref) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
-    this.lastSeen=now;
+    if(this.suspendedSince!=null && now-this.suspendedSince>800 && this.rep) this.rep.gap=true;
+    this.suspendedSince=null; this.lastSeen=now;
     const video=typeof document!=='undefined'?document.getElementById('camVideo'):null;
     const aspect=context.aspect || (video&&video.videoWidth&&video.videoHeight?video.videoWidth/video.videoHeight:4/3);
     const p=lm.map(q=>({x:q.x*aspect,y:q.y}));
     const mid=(a,b)=>({x:(p[a].x+p[b].x)/2,y:(p[a].y+p[b].y)/2});
     const s=mid(11,12), h=mid(23,24), len=Math.hypot(s.x-h.x,s.y-h.y);
-    const knees=[angleDeg(p[23],p[25],p[27]),angleDeg(p[24],p[26],p[28])].map(a=>SITUP_RULES.kneeConvention==='flexion'?180-a:a);
-    const kneeRawOK=knees.every(a=>a>=SITUP_RULES.kneeMin-SITUP_RULES.kneeSlack && a<=SITUP_RULES.kneeMax+SITUP_RULES.kneeSlack);
-    const handsRawOK=[ [15,7], [16,8] ].every(([w,e])=>Math.hypot(p[w].x-p[e].x,p[w].y-p[e].y)<=len*SITUP_RULES.handFactor);
-    // A gate fails only after it has been failing continuously, so one noisy frame cannot reject a rep.
-    const held=(k,ok)=>{ if(ok){this.failSince[k]=null;return true;} if(this.failSince[k]==null)this.failSince[k]=now; return now-this.failSince[k]<SITUP_RULES.failHoldMs; };
-    const kneeOK=held('knee',kneeRawOK), handsOK=held('hands',handsRawOK);
-    this.dbg={state:this.calibrating?'מכייל':'סופר',knees:knees.map(a=>Math.round(a)),kneeOK:kneeRawOK,handsOK:handsRawOK,handsDist:Math.max(...[[15,7],[16,8]].map(([w,e])=>Math.hypot(p[w].x-p[e].x,p[w].y-p[e].y)/len)).toFixed(2),calibrated:!!this.ref};
-    if(this.calibrating){
-      if(!kneeOK || !handsOK){ this.stableSince=null; this.stablePose=null; this.msg=!kneeOK?'כיול: זווית הברכיים חייבת להיות 20°-60°':'כיול: הניחו ידיים לצד הראש, בלי למשוך בצוואר'; return false; }
-      if(len<0.06 || Math.abs(s.y-h.y)>len*0.45){ this.stableSince=null; this.msg='כיול: שכבו לגמרי על הגב, טלפון מהצד בגובה הרצפה'; return false; }
-      if(!this.stablePose || ids.some(i=>Math.hypot(p[i].x-this.stablePose[i].x,p[i].y-this.stablePose[i].y)>len*0.035)){
-        this.stablePose=p; this.stableSince=now;
+    if(len<0.05){ return this.pause(now,'לא רואים את הגוף כולו מהצד'); }
+    // 2D elevation of the torso above the horizontal: flat on the floor = 0, upright = 90.
+    const el2=Math.atan2(h.y-s.y,Math.abs(s.x-h.x))*180/Math.PI;
+    const knees=[angleDeg(p[23],p[25],p[27]),angleDeg(p[24],p[26],p[28])];
+    const earHand=([w,e])=>vis(lm,w)>=0.3 && vis(lm,e)>=0.3 && Math.hypot(p[w].x-p[e].x,p[w].y-p[e].y)<=len*SITUP_RULES.handFactor;
+    const handsNear=earHand([15,7])||earHand([16,8]);
+    // Angle from the learned floor pose (3D when depth is stable), median of the last 5 frames so a single noisy frame cannot count or break a rep.
+    let a3=null;
+    if(this.ref && this.ref.worldTorso && worldTorso){
+      const r=worldTorso.len/this.ref.worldTorso.len;
+      if(r>=0.65 && r<=1.5){ const a=this.ref.worldTorso.unit,b=worldTorso.unit; a3=Math.acos(Math.max(-1,Math.min(1,a.reduce((t,v,i)=>t+v*b[i],0))))*180/Math.PI; }
+    }
+    const raw=(a3!=null)?Math.max(a3,0):el2; // 3D relative angle; falls back to the screen angle
+    const useAng=(a3!=null && el2>=0)?a3:el2;
+    this.angHist.push({t:now,a:useAng,e:el2}); while(this.angHist.length>3) this.angHist.shift();
+    const med=arr=>{const x=arr.slice().sort((m,n)=>m-n);return x[Math.floor(x.length/2)];};
+    const ang=med(this.angHist.map(f=>f.a)), elm=med(this.angHist.map(f=>f.e));
+    // Contact is estimated visually. Toes/ankles may lift while heels stay planted.
+    // Median filtering removes a brief tremor, but sustained large motion is never called a glitch.
+    const heelSeen=[29,30].some(i=>lm[i] && vis(lm,i)>=0.3);
+    if(!heelSeen){ this.bottomSince=null; return this.pause(now,'צריך לראות לפחות עקב אחד כדי לבדוק שהוא נשאר במקום'); }
+    this.movementHistory.push(p); if(this.movementHistory.length>3) this.movementHistory.shift();
+    const filtered=i=>({x:med(this.movementHistory.map(f=>f[i].x)),y:med(this.movementHistory.map(f=>f[i].y))});
+    let feetBad=false, kneeDrift=false, feetGlitch=false, kneeGlitch=false, heelD=0, largeMove=false, hipShift=0;
+    if(this.ref){
+      for(const i of [29,30]){
+        if(vis(lm,i)<0.3) continue;
+        const q=filtered(i), dx=Math.abs(q.x-this.ref.p[i].x)/this.ref.len, dy=Math.abs(q.y-this.ref.p[i].y)/this.ref.len;
+        heelD=Math.max(heelD,Math.hypot(dx,dy));
+        feetBad=feetBad || dx>SITUP_RULES.heelHorizontal || dy>SITUP_RULES.heelVertical;
+        largeMove=largeMove || dx>0.5 || dy>0.35;
       }
-      if(now-this.stableSince<SITUP_RULES.stableMs){ this.msg='כיול: הישארו בשכיבה ללא תנועה לשנייה'; return false; }
-      const ux=(s.x-h.x)/len, uy=(s.y-h.y)/len;
-      this.ref={p:p.map(q=>({...q})),s,h,len,ux,uy,aspect,worldTorso}; this.calibrating=false; this.phase='down'; this.invalid=''; this.suspendedSince=null;
-      this.msg='הכיול הושלם. עלו לפחות ל-60° וחזרו לשכיבה מלאה'+sensorNote; return false;
+      const kd=Math.max(...knees.map((a,i)=>Math.abs(a-this.ref.knees[i])));
+      const kp=Math.max(...[25,26].map(i=>{const q=filtered(i);return Math.hypot(q.x-this.ref.p[i].x,q.y-this.ref.p[i].y)/this.ref.len;}));
+      kneeDrift=kd>SITUP_RULES.kneeDrift || kp>SITUP_RULES.kneeMove;
+      largeMove=largeMove || kp>0.5 || kd>60;
+      // Hip estimates naturally move during torso flexion. Only compare the
+      // smoothed hip position at the returned floor pose, never a single rising frame.
+      const hips=[23,24].map(filtered);
+      hipShift=Math.hypot((hips[0].x+hips[1].x)/2-this.ref.h.x,(hips[0].y+hips[1].y)/2-this.ref.h.y)/this.ref.len;
     }
-    const ref=this.ref, scale=ref.len;
-    if(Math.abs(aspect-ref.aspect)>0.1){ this.ref=null; this.msg='כיוון המסך השתנה. שכבו ובצעו כיול מחדש'; return false; }
-    const dotNormal=q=>q.x*(-ref.uy)+q.y*ref.ux;
-    const contact=(a,b)=>Math.abs(dotNormal({x:a.x-b.x,y:a.y-b.y}))<=scale*SITUP_RULES.contactTolerance;
-    const torsoDot=((s.x-h.x)*ref.ux+(s.y-h.y)*ref.uy)/Math.max(0.001,len);
-    const torsoCross=ref.ux*((s.y-h.y)/Math.max(0.001,len))-ref.uy*((s.x-h.x)/Math.max(0.001,len));
-    // Signed angle from the calibrated floor-level torso axis, positive only as the torso rises toward the back.
-    // Choose the rotation sign whose perpendicular points toward the top of the image.
-    const normalY=ref.ux;
-    const riseTurnSign=(normalY<=0?1:-1);
-    const signedCross=torsoCross*riseTurnSign;
-    const projectedAngle=Math.atan2(signedCross,torsoDot)*180/Math.PI;
-    // Lock the source at calibration. Never jump between 2D and 3D mid-rep.
-    let angle=projectedAngle;
-    const angleSource=ref.worldTorso?'3D':'2D side view';
-    if(ref.worldTorso){
-      if(!worldTorso || worldTorso.len/ref.worldTorso.len<0.65 || worldTorso.len/ref.worldTorso.len>1.5){
-        this.dbg={...this.dbg,state:'3D tracking lost',angleSource};
-        return this.pause(now,'מעקב עומק חסר או לא יציב. חזרו לשכיבה; הספירה מושהית');
+    const isBottom=elm<=30 && (a3==null || ang<=25);
+    const leftBottom=elm>36 || (a3!=null && ang>32);
+    this.dbg={state:this.state,calibrated:!!this.ref,angle:Math.round(ang),projectedAngle:Math.round(elm),angleSource:a3!=null?'3D':'2D side view',knees:knees.map(a=>Math.round(a)),peak:this.rep?Math.round(this.rep.peak):0,riseNeed:SITUP_RULES.rise,feetOK:!feetBad,feetD:+heelD.toFixed(2),handsOK:handsNear,kneeOK:!kneeDrift,phase:this.state,bottom:isBottom,hipShift:+hipShift.toFixed(2),phoneMotion:!!moving};
+    if(this.state==='bottom'){
+      if(!isBottom && !(this.ref && !leftBottom)){
+        if(!this.ref){ this.msg='שכבו שטוח על הגב לרגע. האפליקציה מכיילת לבד.'; this.bottomSince=null; return false; }
       }
-      const a=ref.worldTorso.unit,b=worldTorso.unit;
-      const dot=Math.max(-1,Math.min(1,a.reduce((sum,v,i)=>sum+v*b[i],0)));
-      const cross=Math.hypot(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]);
-      // Screen direction rejects downward movement; the magnitude comes from 3D.
-      angle=Math.atan2(cross,dot)*180/Math.PI*(projectedAngle<0?-1:1);
-    }
-    // In image coordinates upward movement must lift the shoulders, not dive below the floor.
-    const risesUp=(s.y-h.y)-(ref.s.y-ref.h.y)<-scale*0.08;
-    const neck=mid(7,8), refNeck={x:(ref.p[7].x+ref.p[8].x)/2,y:(ref.p[7].y+ref.p[8].y)/2};
-    const bottom=Math.abs(angle)<=15 && Math.abs(projectedAngle)<=SITUP_RULES.bottom && contact(s,ref.s) && contact(h,ref.h) && contact(neck,refNeck);
-    const feet=[27,28,29,30,31,32];
-    const feetRawOK=feet.every(i=>Math.hypot(p[i].x-ref.p[i].x,p[i].y-ref.p[i].y)<=scale*SITUP_RULES.footTolerance);
-    const feetOK=held('feet',feetRawOK);
-    // A common translation of hips and feet suggests camera movement. Preserve phase briefly,
-    // but require the original framing again; never reinterpret it as exercise motion.
-    const dx=h.x-ref.h.x, dy=h.y-ref.h.y;
-    const shifted=Math.hypot(dx,dy)>scale*0.10 && feet.every(i=>Math.hypot((p[i].x-ref.p[i].x)-dx,(p[i].y-ref.p[i].y)-dy)<scale*0.06);
-    if(shifted) return this.pause(now,'המצלמה או הגוף זזו. החזירו את המיקום; אם השתנה קבוע, בצעו כיול מחדש');
-    if(this.suspendedSince!=null && now-this.suspendedSince>800) this.invalid='המעקב נקטע. חזרו לשכיבה והתחילו חזרה חדשה';
-    this.suspendedSince=null;
-    let failure=!kneeOK?'זווית הברכיים מחוץ ל-20°-60°':!feetOK?'כפות הרגליים התרוממו או זזו מהמיקום המכויל':!handsOK?'הידיים צריכות להישאר לצד הראש, בלי למשוך בצוואר':'';
-    if(this.phase==='down'){
-      if(!bottom){ this.phase='rising'; this.invalid=failure; this.peak=0; }
-      else { this.invalid=''; this.msg=failure || 'מוכן. עלו לפחות ל-60°'+sensorNote; return false; }
-    }
-    if(failure && !this.invalid) this.invalid=failure;
-    if(risesUp) this.peak=Math.max(this.peak,angle);
-    const riseNeed=SITUP_RULES.rise-SITUP_RULES.riseSlack;
-    Object.assign(this.dbg,{angle:Math.round(angle),projectedAngle:Math.round(projectedAngle),angleSource,peak:Math.round(this.peak),riseNeed,risesUp,feetOK:feetRawOK,bottom,phase:this.phase,invalid:this.invalid||''});
-    if(this.peak>=riseNeed-1e-6 && risesUp && !this.invalid) this.phase='up';
-    if(bottom){
-      const counted=this.phase==='up' && !this.invalid && !failure && this.canCount(now);
-      this.msg=counted?'חזרה נספרה. גב ובסיס הצוואר חזרו לגובה המכויל':(this.invalid || 'לא הגעתם ל-60°. החזרה לא נספרה');
-      this.lastReject=counted?'נספר (שיא '+Math.round(this.peak)+'°)':('שיא '+Math.round(this.peak)+'° - '+(this.invalid||'לא עבר '+riseNeed+'°'));
-      this.phase='down'; this.invalid=''; this.peak=0; this.failSince={};
-      if(counted) return this.countRep(now);
+      if(leftBottom && this.ref){
+        this.state='rising'; this.rep={t0:this.lastFlatAt!=null?this.lastFlatAt:now,peak:ang,peakT:now,reachedT:null,above:0,lastT:now,frames:0,feetBad:0,handsBad:0,kneeBad:0,phoneMoved:false,bodyShiftSince:null,gap:false,largeSince:null,largeMotion:false,setupKnee:this.bottomKneeBad||false};
+        this.bottomSince=null; this.msg='עלו לפחות ל-40°'; return false;
+      }
+      if(isBottom){
+        if(this.bottomSince==null){ this.bottomSince=now; this.bStats=[]; }
+        if(elm<=12) this.lastFlatAt=now; // the 0.9s minimum measures the whole down-up-down cycle from leaving the flat pose, so a lower rise target cannot make real reps look 'too fast'
+        this.bStats.push({s:{...s},h:{...h},len,knees:knees.slice(),p:p.map(q=>({...q}))});
+        const stable=this.bStats.length>=3 && now-this.bottomSince>=250;
+        if(stable){
+          const n=this.bStats.length, last=this.bStats[n-1];
+          const drift=Math.max(...this.bStats.map(f=>Math.hypot(f.h.x-last.h.x,f.h.y-last.h.y)))/len;
+          // The learned floor pose may only come from a really flat torso, otherwise a slow rise would drag the reference up with it.
+          const dwell=now-this.bottomSince;
+          const refOK=!this.ref || ((elm<=this.ref.el+1 && !feetBad) || dwell>=2000);
+          if(drift<=0.15 && elm<=12 && refOK){
+            const kn=[0,1].map(i=>med(this.bStats.map(f=>f.knees[i])));
+            const kb=kn.some(a=>a<SITUP_RULES.kneeMin-SITUP_RULES.kneeSlack||a>SITUP_RULES.kneeMax+SITUP_RULES.kneeSlack);
+            this.bottomKneeBad=kb; this.bottomKnees=kn;
+            this.ref={el:elm,p:last.p,s:last.s,h:last.h,len:last.len,knees:kn,worldTorso:worldTorso||(this.ref&&this.ref.worldTorso)||null,aspect};
+            if(now>=(this.holdUntil||0)) this.msg=kb?'ברכיים לא ב־20°-85° (כעת '+Math.round(Math.max(...kn))+'°). חזרות לא ייספרו עד שהברכיים בטווח':'מוכן. עלו לפחות ל-40° וחזרו לשכיבה'+sensorNote;
+            return false;
+          }
+          this.bStats.shift();
+        }
+        if(!this.ref && now>=(this.holdUntil||0)) this.msg='מכייל לבד: הישארו שטוח לרגע'+sensorNote;
+      }
       return false;
     }
-    this.msg=this.invalid || (this.phase==='up'?'כעת חזרו לשכיבה מלאה: גב ובסיס הצוואר בגובה הרצפה המכויל':`עלו לפחות ל-60° (כעת ${Math.round(angle)}°)`);
+    // state === 'rising'
+    const r=this.rep, dt=Math.min(200,now-r.lastT); r.lastT=now; r.frames++;
+    if(ang>r.peak){ r.peak=ang; r.peakT=now; }
+    if(ang>=SITUP_RULES.rise){ r.above+=dt; if(r.above>=100 && r.reachedT==null) r.reachedT=now; }
+    if(largeMove){ if(r.largeSince==null) r.largeSince=now; if(now-r.largeSince>=200) r.largeMotion=true; }else r.largeSince=null;
+    if(feetGlitch||kneeGlitch) r.glitch=(r.glitch||0)+1; if(feetBad) r.feetBad++; if(!handsNear) r.handsBad++; if(kneeDrift) r.kneeBad++;
+    if(now-r.t0>15000){ this.state='bottom'; this.rep=null; this.bottomSince=null; this.msg='חזרה ארוכה מדי. חזרו לשכיבה והתחילו חזרה חדשה'; return false; }
+    if(isBottom){
+      if(hipShift>0.5){ if(r.bodyShiftSince==null) r.bodyShiftSince=now; }
+      else r.bodyShiftSince=null;
+      if(this.bottomSince==null) this.bottomSince=now;
+      if(now-this.bottomSince<150){ this.msg='חוזרים לרצפה...'; return false; }
+      const dur=now-r.t0, fr=Math.max(1,r.frames);
+      let why='';
+      if(r.reachedT==null) why='לא הגעתם ל-40° (שיא '+Math.round(r.peak)+'°)';
+      else if(r.phoneMoved) why='חיישן הטלפון זיהה תנועה במהלך החזרה';
+      else if(r.bodyShiftSince!=null && now-r.bodyShiftSince>=150) why='מיקום האגן בשכיבה השתנה. חזרו למיקום ההתחלה או אפסו את מיקום הרצפה';
+      else if(r.gap) why='המעקב נקטע באמצע החזרה';
+      else if(r.setupKnee) why='הברכיים לא ב־20°-85° בהתחלה';
+      else if((r.glitch||0)/fr>0.6) why='המעקב לא יציב באמצע החזרה';
+      else if(r.largeMotion) why='תנועה גדולה של הברכיים או העקבים';
+      else if(r.feetBad/fr>0.3) why='העקבים זזו או התרוממו';
+      else if(r.kneeBad/fr>0.3) why='הברכיים זזו במהלך החזרה';
+      else if(r.handsBad/fr>0.5) why='הידיים לא נשארו ליד הראש';
+      else if(dur<900) why='מהר מדי. עלייה וירידה מבוקרות';
+      const ok=!why && this.canCount(now);
+      this.lastReject=ok?'נספר (שיא '+Math.round(r.peak)+'°)':('לא נספר: '+(why||'מהר מדי אחרי חזרה קודמת')+(r.peak&&r.reachedT!=null?' (שיא '+Math.round(r.peak)+'°)':''));
+      this.msg=ok?'חזרה נספרה! ('+Math.round(r.peak)+'°)':'לא נספר: '+(why||'המתינו רגע בין חזרות');
+      this.state='bottom'; this.rep=null; this.bottomSince=now; this.bStats=[]; this.holdUntil=now+2500;
+      if(ok) return this.countRep(now);
+      return false;
+    }
+    this.bottomSince=null; r.bodyShiftSince=null;
+    this.msg=r.reachedT!=null?'כעת חזרו לשכיבה':'עלו לפחות ל-40° (כעת '+Math.round(ang)+'°)';
     return false;
   }
 }
 function renderSitupDebug(d){
+  const wm=document.getElementById('workoutMsg');
+  if(wm){ wm.style.fontSize='15px'; wm.style.fontWeight='700'; wm.style.color=(d.ref && !/לא נספר|ברכיים|זז|נקטע|מושהית|צריך לראות/.test(d.msg||''))?'#00e676':'#ffab40'; wm.style.padding='8px'; }
   const o=document.getElementById('situpDebug'); if(!o||o.hidden) return;
   const g=d.dbg||{}, f=v=>v===undefined?'-':(v?'OK':'FAIL');
   o.textContent=['state: '+g.state+'  calib: '+(g.calibrated?'yes':'no'),
    'torso angle: '+(g.angle??'-')+' ['+(g.angleSource??'-')+']  2D: '+(g.projectedAngle??'-')+'  peak: '+(g.peak??'-')+' / need '+(g.riseNeed??'-'),
-   'knee angles: '+(g.knees?g.knees.join(','):'-')+' (20-60)',
+   'knee angles: '+(g.knees?g.knees.join(','):'-')+' (calib 20-85; small shakes allowed; large swings rejected)',
    'gates: knee '+f(g.kneeOK)+' feet '+f(g.feetOK)+' hands '+f(g.handsOK)+(g.handsDist?' ('+g.handsDist+')':''),
    'rises: '+f(g.risesUp)+' floor: '+f(g.bottom)+' phase: '+(g.phase??'-'),
-   'last rep: '+d.lastReject].join('\n');
+   'floor hip shift: '+(g.hipShift??'-')+' torso lengths | phone sensor: '+(g.phoneMotion?'motion detected':'no current signal'),
+   'last rep: '+d.lastReject].join('\
+');
 }
 function configureSitupControls(){
   let controls=document.getElementById('situpControls');
   if(!controls){
     controls=document.createElement('div'); controls.id='situpControls'; controls.style.cssText='font-size:11px;line-height:1.3;text-align:center;margin:4px 0';
     document.getElementById('workoutMsg').before(controls);
-    controls.innerHTML='<button type="button" id="btnSitupCalibrate" class="big-btn" style="padding:6px 12px;font-size:12px;min-height:44px">כיול בשכיבה / כיול מחדש</button><div>צילום מהצד, טלפון יציב בגובה הרצפה. מגע ברצפה וזוויות הם הערכה חזותית, לא מדידה רפואית. אין למשוך בצוואר.</div>';
-    controls.insertAdjacentHTML('beforeend','<button type="button" id="btnSitupDebug" style="font-size:11px;min-height:36px;margin-top:3px;padding:4px 10px">דיבאג: הצג/הסתר</button>');
+    controls.innerHTML='<button type="button" id="btnSitupCalibrate" class="big-btn" style="padding:6px 12px;font-size:12px;min-height:44px"></button><div id="floorCamTip" hidden style="font-size:11px;color:var(--text2);line-height:1.3;margin:4px 2px 0"></div><details><summary>עזרה לצילום</summary><span id="floorCamHelp"></span></details>';
+    controls.insertAdjacentHTML('beforeend','<button type="button" id="btnSitupDebug" style="font-size:11px;min-height:44px;margin-top:3px;padding:4px 10px">דיבאג: הצג/הסתר</button>');
     document.getElementById('btnSitupDebug').onclick=()=>{ const o=document.getElementById('situpDebug'); o.hidden=!o.hidden; };
-    const ov=document.createElement('pre'); ov.id='situpDebug'; ov.hidden=false; ov.dir='ltr';
-    ov.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#00e676;font:11px/1.35 monospace;border:1px solid #00e676;border-radius:6px;max-width:92vw;white-space:pre-wrap;pointer-events:none';
-    document.body.appendChild(ov);
-    document.getElementById('btnSitupCalibrate').onclick=()=>{ enableSitupMotion(); if(wDetector instanceof SitupDetector) wDetector.beginCalibration(); };
+    controls.insertAdjacentHTML('beforeend',' <button type="button" id="btnFlipScreen" style="font-size:11px;min-height:44px;margin-top:3px;padding:4px 10px">🔄 סובב מסך 90°</button>');
+    document.getElementById('btnFlipScreen').onclick=turnWorkoutSideways;
+    document.getElementById('btnFlipScreen').setAttribute('aria-pressed','false');
+    const ov=document.createElement('pre'); ov.id='situpDebug'; ov.hidden=true; ov.dir='ltr';
+    ov.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#00e676;font:11px/1.35 monospace;border:1px solid #00e676;border-radius:6px;max-width:92cqw;white-space:pre-wrap;pointer-events:none';
+    document.getElementById('fitViewport').appendChild(ov);
+    document.getElementById('btnSitupCalibrate').onclick=()=>{ enableSitupMotion(); if(wDetector instanceof SitupDetector || wDetector instanceof PushupDetector) wDetector.beginCalibration(); };
   }
-  controls.hidden=!(wDetector instanceof SitupDetector);
+  const floor=isFloorDet(wDetector);
+  controls.hidden=!floor;
+  if(floor){
+    const sit=wDetector instanceof SitupDetector;
+    document.getElementById('btnSitupCalibrate').textContent=sit?'איפוס מיקום הרצפה':'איפוס תנוחת ההתחלה';
+    document.getElementById('floorCamHelp').textContent=sit
+      ?'צילום מהצד, טלפון יציב. עקבים גלויים, אצבעות יכולות לעלות מעט. סיבוב הטלפון מאפס את מיקום הרצפה. הודעת חיישן מתייחסת לטלפון; שינוי מיקום האגן נבדק רק בחזרה לשכיבה, ולא בזמן העלייה. מגע ברצפה וזוויות הם הערכה חזותית בלבד. אין למשוך בצוואר.'
+      :'צילום מהצד, טלפון יציב וכל הגוף בפריים. בהתחלה צריך לראות רגל ישרה אחת. אין חובה ששתי הברכיים יישארו גלויות. ברך מוסתרת אינה נבדקת בוודאות. אפשר להציב את הטלפון הפוך פיזית כדי שהעדשה תהיה קרובה יותר לרצפה; אחרי ההצבה התחילו כיול מחדש. רק קצות האצבעות על הרצפה. שימו לב: המצלמה לא יכולה לבדוק שכפות הידיים פתוחות ושטוחות - זה עליכם. הגוף בקו ישר מהעקבים לכתפיים, החזה כמעט נוגע ברצפה ועולים מיד, מרפקים 30°-60° מהגוף (במבט מלמעלה). סיבוב הטלפון מאפס את הכיול. זוויות ומגע ברצפה הם הערכה חזותית בלבד.';
+    // v22: phone-placement instructions shown next to the camera for push-ups (Tom,
+    // 2026-11-12), so anyone setting up the phone sees where to put it. Sit-ups: hidden.
+    const floorTip=document.getElementById('floorCamTip');
+    if(floorTip){ floorTip.hidden=sit; if(!sit) floorTip.textContent='v31 · צילום מהצד, עדשה נמוכה וכל הגוף בפריים. אפשר להפוך את הטלפון פיזית כדי להנמיך את העדשה - המסך מסתובב לבד. לתצוגה על הצד השתמשו בכפתור 🔄. אין צורך לראות שתי ברכיים כל הזמן; ברך מוסתרת לא נבדקת בוודאות.'; }
+  }
+  const debugKind=document.getElementById('situpDebug'); if(debugKind){debugKind.dataset.pushup=String(wDetector instanceof PushupDetector);const owner=wDetector instanceof PushupDetector?document.getElementById('camVideo').parentElement:document.getElementById('fitViewport');if(debugKind.parentElement!==owner)owner.appendChild(debugKind);}
   const dov=document.getElementById('situpDebug'); if(dov && controls.hidden) dov.textContent='';
   document.body.classList.toggle('situp-active',!controls.hidden);
+  let panel=document.getElementById('situpPanel');
+  if(!panel){ panel=document.createElement('div'); panel.id='situpPanel'; document.getElementById('wActive').appendChild(panel); }
+  const active=document.getElementById('wActive'), camera=document.getElementById('canvasWrap');
+  if(!controls.hidden){ for(const child of [...active.children]) if(child!==panel && child!==camera) panel.appendChild(child); }
+  else { for(const child of [...panel.children]) active.insertBefore(child,child.id==='curExName'?camera:panel); }
+  setupCameraControls();
+  fitCameraFrame();
 }
 
 class PlankDetector extends BaseDetector{
@@ -1059,8 +1871,12 @@ function makeDetector(exId){
   if(exId==='high_knees') return new HighKneesDetector();
   const cat = EX[exId] ? EX[exId].cat : 'other';
   if(cat==='situps') return new SitupDetector();
+  if(exId==='pushup_wide') return new PushupDetector({wide:true});
   return new PushupDetector();
 }
+// Floor exercises filmed from the side (sit-ups, push-ups) share the camera path:
+// static phone, auto-calibration, uncropped full-body view and world landmarks.
+function isFloorDet(d){ return d instanceof SitupDetector || d instanceof PushupDetector; }
 
 /* ---------- stick figure demo animation ---------- */
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -1221,6 +2037,14 @@ function drawLiveSkeleton(ctx,W,H,lm){
   ctx.clearRect(0,0,W,H);
   drawGrid(ctx,W,H,'#ffab40');
   if(!lm) return;
+  const v=document.getElementById('camVideo');
+  if(document.body.classList.contains('situp-active') && v && v.videoWidth && v.videoHeight){
+    const scale=Math.min(W/v.videoWidth,H/v.videoHeight), w=v.videoWidth*scale,h=v.videoHeight*scale;
+    ctx.save(); ctx.translate((W-w)/2,(H-h)/2); drawPosePoints(ctx,w,h,lm); ctx.restore(); return;
+  }
+  drawPosePoints(ctx,W,H,lm);
+}
+function drawPosePoints(ctx,W,H,lm){
   ctx.strokeStyle='#ffab40'; ctx.lineWidth=W*0.02;
   POSE_CONN.forEach(([a,b])=>{
     if(vis(lm,a)>0.4 && vis(lm,b)>0.4){
@@ -1265,7 +2089,9 @@ function computeAchievements(u){
 let curTab='tabHome';
 let mpPose=null, mpCamera=null, stream=null;
 let curLandmarks=null;
-let workout=null; // {stage,sets,exercises:[{id,reps}]}
+const TEST_GOAL = 100;
+let lastTestResult=null;
+let workout=null; // {stage,sets,exercises:[{id,reps}],test?}
 let wIdxEx=0, wIdxSet=0, wReps=0, wDetector=null, wStopDemo=null;
 let inMaxChallenge=false, mcSeqIdx=0, mcRounds=0;
 let overrideStage=null;
@@ -1298,7 +2124,40 @@ function renderHome(){
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---------- workout ---------- */
+function renderExerciseTests(){
+  const lang=CUR_USER.lang || 'he';
+  const label=id=>tr(lang, id==='plank'?'testSeconds':'reps');
+  const list=$('testExList');
+  list.replaceChildren();
+  for(const [id,ex] of Object.entries(EX)){
+    const button=document.createElement('button');
+    button.type='button'; button.className='test-ex'; button.dataset.exercise=id;
+    const name=document.createElement('span'); name.textContent=ex.name;
+    const goal=document.createElement('span'); goal.className='test-ex-goal'; goal.textContent=TEST_GOAL+' '+label(id);
+    button.append(name,goal);
+    button.onclick=()=>{ lastTestResult=null; switchTab('tabWorkout',id); };
+    list.append(button);
+  }
+  const result=$('testResult');
+  result.classList.toggle('hidden', !lastTestResult);
+  if(lastTestResult){
+    const {id,units,completed}=lastTestResult;
+    result.textContent=`${tr(lang,completed?'testComplete':'testStopped')}: ${EX[id].name} (${units}/${TEST_GOAL} ${label(id)})`;
+  }
+}
+function closeExerciseTest(completed, reportResult){
+  if(reportResult) lastTestResult={id:workout.exercises[0].id,units:wReps,completed};
+  stopCamera();
+  if(wStopDemo){ wStopDemo(); wStopDemo=null; }
+  workout=null; wDetector=null;
+  $('wActive').classList.add('hidden');
+  $('workoutMsg').textContent='';
+  document.body.classList.remove('situp-active');
+  const debug=$('situpDebug'); if(debug) debug.hidden=true;
+}
 function renderWorkoutIdle(){
+  document.body.classList.remove("situp-active");
+  const debug=document.getElementById("situpDebug"); if(debug) debug.hidden=true;
   $('wActive').classList.add('hidden');
   $('wDone').classList.add('hidden');
   $('wIdle').classList.remove('hidden');
@@ -1324,10 +2183,10 @@ function startWorkoutSession(){
   ensureCamera();
 }
 function resizeCanvas(canvas){
-  const rect = canvas.getBoundingClientRect();
-  if(rect.width<1 || rect.height<1) return;
+  const width=canvas.clientWidth, height=canvas.clientHeight;
+  if(width<1 || height<1) return;
   const dpr = Math.min(window.devicePixelRatio||1, 2);
-  const w = Math.round(rect.width*dpr), h = Math.round(rect.height*dpr);
+  const w = Math.round(width*dpr), h = Math.round(height*dpr);
   if(canvas.width!==w || canvas.height!==h){ canvas.width=w; canvas.height=h; }
 }
 function resizeWorkoutCanvases(){
@@ -1340,12 +2199,14 @@ function loadExercise(){
   configureSitupControls();
   wReps=0;
   $('curExName').textContent = EX[ex.id].name;
-  $('repTarget').textContent = ex.id==='plank' ? ex.reps+'s' : ex.reps;
+  $('repTarget').textContent = !workout.test && ex.id==='plank' ? ex.reps+'s' : ex.reps;
+  $('wActive').querySelector('[data-t="reps"]').textContent = tr(CUR_USER.lang,workout.test && ex.id==='plank'?'testSeconds':'reps');
   $('repNum').textContent = 0;
   $('exHowto').innerHTML = `<b>${EX[ex.id].name}:</b> ${EX[ex.id].howto||''}`;
   renderSetDots();
   if(wStopDemo) wStopDemo();
   setCanvasOrientation(animKeyFor(ex.id));
+  if(isFloorDet(wDetector)) fitCameraFrame();
   resizeWorkoutCanvases();
   wStopDemo = startAnim($('demoCanvas'), animKeyFor(ex.id), '#00e676');
 }
@@ -1362,6 +2223,10 @@ function onRepCounted(){
   const ex = workout.exercises[wIdxEx];
   wReps++;
   $('repNum').textContent = wReps;
+  if(workout.test){
+    if(wReps>=ex.reps){ closeExerciseTest(true,true); switchTab('tabTest'); }
+    return;
+  }
   CUR_USER.stats.totalReps++;
   CUR_USER.xp += 2;
   const cat = EX[ex.id].cat;
@@ -1398,6 +2263,7 @@ function finishWorkout(){
   overrideStage = null;
 }
 function stopWorkoutEarly(){
+  if(workout?.test){ closeExerciseTest(false,true); switchTab('tabTest'); return; }
   stopCamera();
   if(wStopDemo){ wStopDemo(); wStopDemo=null; }
   overrideStage = null;
@@ -1408,7 +2274,9 @@ function stopWorkoutEarly(){
 function camMsg(html, retry){
   const m=$('workoutMsg');
   m.innerHTML=html + (retry?'<br><button id="btnCamRetry" class="big-btn" style="margin-top:6px;padding:8px 14px;font-size:14px">📷 נסו שוב / אפשרו מצלמה</button>':'');
-  const b=$('btnCamRetry'); if(b) b.onclick=()=>{ m.textContent=''; ensureCamera(); };
+  const b=$('btnCamRetry');
+  if(b && poseReloadRequired){b.textContent='↻ רענון הדף';b.onclick=()=>location.reload();}
+  else if(b) b.onclick=()=>{ m.textContent=''; ensureCamera(); };
 }
 function camErrorText(e){
   const n=e&&e.name||'';
@@ -1422,7 +2290,12 @@ function camErrorText(e){
   return 'לא ניתן לגשת למצלמה: ' + (e&&e.message?e.message:e);
 }
 async function openCamStream(){
+  const situp=isFloorDet(wDetector);
+  const landscape=innerWidth>innerHeight;
+  const preferred={facingMode:{ideal:'user'},width:{ideal:landscape?1280:960},height:{ideal:landscape?960:1280},resizeMode:{ideal:'none'}};
+  if(selectedCamera && situp){ delete preferred.facingMode; preferred.deviceId={exact:selectedCamera}; }
   const tries=[
+    ...(situp?[{video:preferred,audio:false}]:[]),
     {video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},aspectRatio:{ideal:4/3},zoom:{ideal:0.5}},audio:false},
     {video:{facingMode:{ideal:'user'},width:{ideal:900},height:{ideal:600}},audio:false},
     {video:{facingMode:'user'},audio:false},
@@ -1431,71 +2304,229 @@ async function openCamStream(){
   let last;
   for(const c of tries){
     try{ return await navigator.mediaDevices.getUserMedia(c); }
-    catch(e){ last=e; if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||e.name==='PermissionDeniedError')) throw e; }
+    catch(e){ last=e; if(selectedCamera && situp) throw e; if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||e.name==='PermissionDeniedError')) throw e; }
   }
   throw last;
 }
+let selectedCamera='', cameraReframing=false;
+function setupCameraControls(){
+  const host=document.getElementById('situpControls'); if(!host || document.getElementById('cameraChoice')) return;
+  const row=document.createElement('div'); row.id='cameraSettings';
+  row.innerHTML='<label for="cameraChoice">מצלמה</label> <select id="cameraChoice" aria-label="בחירת מצלמה"><option value="">קדמית (ברירת מחדל)</option></select><div id="cameraViewStatus" role="status">תצוגה מלאה ללא חיתוך. רוחב העדשה תלוי במכשיר.</div>';
+  host.prepend(row);
+  row.querySelector('select').onchange=async e=>{ selectedCamera=e.target.value; stopCamera(); if(isFloorDet(wDetector)) wDetector.reset(); await ensureCamera(); };
+}
+async function listWorkoutCameras(){
+  const select=document.getElementById('cameraChoice');
+  if(!select || !navigator.mediaDevices.enumerateDevices) return;
+  try{
+    const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    select.replaceChildren(new Option('קדמית (ברירת מחדל)',''));
+    devices.forEach((d,i)=>select.add(new Option(d.label||('מצלמה '+(i+1)),d.deviceId)));
+    select.value=selectedCamera;
+  }catch(e){}
+}
+function fitCameraFrame(){
+  const video=document.getElementById('camVideo'), box=video.parentElement;
+  if(video.videoWidth && video.videoHeight){ box.style.aspectRatio=video.videoWidth+'/'+video.videoHeight; box.classList.remove('wide'); }
+  resizeWorkoutCanvases();
+}
+async function widestWorkoutView(){
+  const t=stream && stream.getVideoTracks()[0], status=document.getElementById('cameraViewStatus');
+  if(!t) return;
+  let text='תצוגה מלאה ללא חיתוך. שליטת זום לא זמינה במצלמה זו.';
+  try{
+    const caps=t.getCapabilities?t.getCapabilities():{}, z=caps.zoom;
+    if(z && Number.isFinite(z.min) && t.applyConstraints){
+      await t.applyConstraints({advanced:[{zoom:z.min}]});
+      const actual=t.getSettings?t.getSettings().zoom:null;
+      text=Number.isFinite(actual) && Math.abs(actual-z.min)<0.01?'הזום הרחב ביותר הזמין במצלמה שנבחרה.':'ביקשנו זום רחב; המכשיר לא אישר את ההגדרה.';
+    }
+  }catch(e){ text='תצוגה מלאה. המכשיר לא אפשר לשנות את הזום.'; }
+  if(status) status.textContent=text;
+  fitCameraFrame();
+}
+async function reframeWorkoutCamera(){
+  fitCameraFrame();
+  if(!isFloorDet(wDetector) || cameraReframing) return;
+  wDetector.reset(); // Rotation moves the phone: discard partial rep and re-learn the start pose.
+  if(!stream) return;
+  cameraReframing=true;
+  try{
+    const t=stream.getVideoTracks()[0], landscape=innerWidth>innerHeight;
+    await t.applyConstraints({width:{ideal:landscape?1280:960},height:{ideal:landscape?960:1280},resizeMode:{ideal:'none'}}).catch(()=>{});
+    await widestWorkoutView();
+  }finally{cameraReframing=false;updateCameraMirror();fitCameraFrame();}
+}
+window.addEventListener('orientationchange',reframeWorkoutCamera);
+if(screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change',reframeWorkoutCamera);
+window.addEventListener('resize',fitCameraFrame);
 let camBusy=false;
+// Selfie-style mirror: front-camera preview is flipped like a mirror, exactly how phone
+// cameras show it. Video and skeleton canvas flip together, so the overlay stays aligned.
+// Detection runs on the original coordinates, so flipping the view changes nothing there.
+function updateCameraMirror(){
+  const video=$('camVideo'), live=$('liveCanvas');
+  if(!video||!live) return;
+  let facing='';
+  try{ const t=stream&&stream.getVideoTracks&&stream.getVideoTracks()[0]; facing=t&&t.getSettings?(t.getSettings().facingMode||''):''; }catch(e){}
+  const mirror=facing?facing==='user':!selectedCamera; // default camera is the front one
+  video.classList.toggle('mirror',mirror);
+  live.classList.toggle('mirror',mirror);
+}
+// v28: compare model timing on this device before enabling push-up counting.
+// 85ms is the detector's existing slow-camera boundary, NOT a promise that fast reps are captured.
+class PushupTrackingPolicy{
+  constructor(){ this.model=1; this.phase='baseline'; this.samples=[]; this.skip=2; this.baseMs=null; this.ms=null; this.reason=''; this.switchedBack=false; this.lastResultAt=null; this.frameGaps=[]; }
+  median(a){ const b=a.slice().sort((x,y)=>x-y); return b[Math.floor(b.length/2)]; }
+  observe(ms){
+    if(!Number.isFinite(ms)||ms<0) return null;
+    const at=performance.now();
+    if(this.skip>0){ this.skip--; this.lastResultAt=null; this.frameGaps=[]; return null; }
+    if(this.lastResultAt!=null && at>this.lastResultAt){ this.frameGaps.push(at-this.lastResultAt); if(this.frameGaps.length>12)this.frameGaps.shift(); }
+    this.lastResultAt=at;
+    this.samples.push(ms);
+    if(this.phase==='baseline' && this.samples.length>=8){ this.baseMs=this.median(this.samples); this.model=2; this.phase='accuracy-test'; this.samples=[]; this.skip=2; return 'switch'; }
+    if(this.phase==='accuracy-test' && this.samples.length>=8){
+      this.ms=this.median(this.samples); const budget=Math.max(85,this.baseMs);
+      this.phase='active'; this.samples=[];
+      if(this.ms>budget){ this.model=1; this.switchedBack=true; this.reason='slower than device budget'; this.skip=2; return 'switch'; }
+      return 'ready';
+    }
+    if(this.phase==='active'){
+      if(this.samples.length>12) this.samples.shift();
+      this.ms=this.median(this.samples);
+      if(this.model===2 && this.samples.length===12 && this.ms>Math.max(85,this.baseMs)){
+        this.model=1; this.switchedBack=true; this.reason='sustained slowdown'; this.samples=[]; this.skip=2; return 'switch';
+      }
+    }
+    return null;
+  }
+  fail(){
+    // One-way fallback only. Never repeatedly reload the heavy model.
+    if(this.model===2){ this.model=1; this.phase='active'; this.reason='accuracy model unavailable'; this.switchedBack=true; this.samples=[]; this.skip=2; return 'switch'; }
+    return null;
+  }
+}
+let pushupTracking=null;
+function pushupTrackingText(){
+  if(!pushupTracking) return 'model: standard';
+  const q=pushupTracking;
+  return 'model: '+(q.model===2?'heavy':'standard')+'; phase: '+q.phase+'; median processing ms: '+(q.ms==null?'-':Math.round(q.ms))+'; result fps: '+(q.frameGaps.length?Math.round(1000/q.median(q.frameGaps)*10)/10:'-')+'; standard baseline ms: '+(q.baseMs==null?'-':Math.round(q.baseMs))+(q.reason?'; fallback: '+q.reason:'');
+}
+// SDK requests are not cancellable. Never switch/close/reuse an engine after a timeout.
+const POSE_OPERATION_TIMEOUT_MS=20000;
+let poseRequestsPending=0, poseReloadRequired=false;
+const POSE_RELOAD_MSG='מעקב הגוף לא הגיב. רעננו את הדף ופתחו שוב את המצלמה';
+function boundedPoseOperation(run){
+  poseRequestsPending++;
+  let timer;
+  const task=Promise.resolve().then(run);
+  const finished=task.finally(()=>{poseRequestsPending--;});
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{
+    poseReloadRequired=true;
+    const e=new Error('pose operation timed out');e.poseTimeout=true;reject(e);
+  },POSE_OPERATION_TIMEOUT_MS);});
+  return Promise.race([finished,deadline]).finally(()=>clearTimeout(timer));
+}
 async function ensureCamera(){
   const video = $('camVideo');
-  if(mpCamera||camBusy) return;
+  if(poseReloadRequired){camMsg(POSE_RELOAD_MSG,true);return;}
+  if(poseRequestsPending){camMsg('המעקב הקודם עדיין נסגר. המתינו ונסו שוב, או רעננו את הדף',true);return;}
+  if(mpCamera) return;
+  if(camBusy){
+    if(workout?.test) camMsg('המצלמה הקודמת עדיין נסגרת. המתינו רגע ונסו שוב.',true);
+    return;
+  }
   if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     camMsg('המצלמה זמינה רק בדף מאובטח (https). פתחו את האפליקציה דרך קישור https ישירות ב-Chrome, לא מקובץ מקומי או מהודעה.', true);
     return;
   }
   camBusy=true;
+  let alive=true, sending=false;
+  const control={stop:()=>{alive=false;}};
+  mpCamera=control;
   try{
     // permission request first, straight from the user's tap, before loading the AI engine
-    stream = await openCamStream();
+    const openedStream = await openCamStream();
+    if(!alive){openedStream.getTracks().forEach(t=>t.stop());return;}
+    stream=openedStream;
+    await listWorkoutCameras();
+    if(!alive) return;
     video.srcObject = stream;
     video.muted=true; video.setAttribute('playsinline','');
     await video.play().catch(()=>{});
+    if(!alive) return;
+    updateCameraMirror();
     if(typeof Pose==='undefined'){
       camMsg('המצלמה פועלת, אבל לא ניתן לטעון את מנוע ה-AI (בדקו חיבור אינטרנט)', true);
-      stream.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null;
+      stopCamera();
       return;
     }
     mpPose = new Pose({locateFile:(f)=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${f}`});
-    mpPose.setOptions({modelComplexity:1, smoothLandmarks:true, minDetectionConfidence:0.4, minTrackingConfidence:0.4});
-    mpPose.onResults(onPoseResults);
-    let alive=true, sending=false;
+    pushupTracking=wDetector instanceof PushupDetector?new PushupTrackingPolicy():null;
+    if(pushupTracking) wDetector.reset();
+    const sessionPose=mpPose;
+    await boundedPoseOperation(()=>sessionPose.setOptions({modelComplexity:1, smoothLandmarks:true, minDetectionConfidence:0.4, minTrackingConfidence:0.4}));
+    if(!alive || mpPose!==sessionPose) return;
+    mpPose.onResults(results=>{ if(alive && mpPose===sessionPose) onPoseResults(results); });
     const loop=async()=>{
       if(!alive) return;
       if(!sending && video.readyState>=2 && mpPose){
         sending=true;
-        try{ await mpPose.send({image:video}); }catch(e){}
+        const activePose=mpPose;
+        // The same camera serves other exercises. Restore their original standard model.
+        if(!!pushupTracking !== (wDetector instanceof PushupDetector)){
+          pushupTracking=wDetector instanceof PushupDetector?new PushupTrackingPolicy():null;
+          try{ await boundedPoseOperation(()=>activePose.setOptions({modelComplexity:1})); }
+          catch(e){ alive=false; stopCamera(); camMsg(e.poseTimeout?POSE_RELOAD_MSG:'לא ניתן לטעון את מעקב הגוף. נסו שוב',true); return; }
+          if(!alive || mpPose!==activePose) return;
+          if(wDetector instanceof PushupDetector) wDetector.beginCalibration();
+        }
+        const policy=pushupTracking;
+        const t0=performance.now();
+        try{
+          await boundedPoseOperation(()=>activePose.send({image:video}));
+          if(!alive || mpPose!==activePose) return;
+          const sameMode=!!policy === (wDetector instanceof PushupDetector);
+          const action=policy && sameMode?policy.observe(performance.now()-t0):null;
+          if(action){
+            if(action==='switch') await boundedPoseOperation(()=>activePose.setOptions({modelComplexity:policy.model}));
+            if(!alive || mpPose!==activePose) return;
+            // Never carry a start position, history or unfinished rep across model changes.
+            if(wDetector instanceof PushupDetector) wDetector.beginCalibration();
+          }
+        }catch(e){
+          if(!alive || mpPose!==activePose) return;
+          if(e.poseTimeout){alive=false;stopCamera();camMsg(POSE_RELOAD_MSG,true);return;}
+          if(policy && policy.fail()){
+            try{ await boundedPoseOperation(()=>activePose.setOptions({modelComplexity:1})); if(alive && mpPose===activePose && wDetector instanceof PushupDetector) wDetector.beginCalibration(); }
+            catch(loadError){ alive=false; stopCamera(); camMsg(loadError.poseTimeout?POSE_RELOAD_MSG:'לא ניתן לטעון את מעקב הגוף. נסו שוב',true); }
+          }else if(policy){ alive=false; stopCamera(); camMsg('מעקב הגוף נעצר. נסו שוב',true); }
+        }
         sending=false;
       }
       if(video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop); else requestAnimationFrame(loop);
     };
-    mpCamera={stop:()=>{alive=false;}};
     loop();
     stream.getVideoTracks()[0].addEventListener('ended',()=>{ stopCamera(); camMsg('המצלמה נותקה.', true); });
-    try{
-      const track = stream.getVideoTracks()[0];
-      if(track && track.getCapabilities){
-        const caps = track.getCapabilities();
-        if(caps.zoom && caps.zoom.min!=null && caps.zoom.min<caps.zoom.max){
-          await track.applyConstraints({advanced:[{zoom:caps.zoom.min}]});
-        }
-      }
-    }catch(zoomErr){}
-    try{
-      const fitBox=()=>{ const vw=video.videoWidth, vh=video.videoHeight; if(vw&&vh){ const b=video.parentElement; b.style.aspectRatio=vw+'/'+vh; b.classList.remove('wide'); resizeCanvas($('liveCanvas')); } };
-      video.addEventListener('loadedmetadata',fitBox); video.addEventListener('resize',fitBox); fitBox();
-    }catch(e){}
+    if(isFloorDet(wDetector)) await widestWorkoutView();
+    else { try{ const t=stream.getVideoTracks()[0], c=t.getCapabilities?t.getCapabilities():{}; if(c.zoom && c.zoom.min<c.zoom.max) await t.applyConstraints({advanced:[{zoom:c.zoom.min}]}); }catch(e){} }
+    video.onloadedmetadata=fitCameraFrame; video.onresize=fitCameraFrame; fitCameraFrame();
     $('workoutMsg').textContent='';
   }catch(e){
+    const wasAlive=alive;
     stopCamera();
-    camMsg(camErrorText(e), true);
+    if(wasAlive || e.poseTimeout) camMsg(e.poseTimeout?POSE_RELOAD_MSG:camErrorText(e), true);
   }finally{ camBusy=false; }
 }
 function stopCamera(){
+  if(wDetector instanceof PushupDetector) wDetector.beginCalibration();
   try{ if(mpCamera){ mpCamera.stop(); } }catch(e){}
   try{ if(stream){ stream.getTracks().forEach(t=>t.stop()); } }catch(e){}
   stream=null;
-  try{ const v=$('camVideo'); if(v) v.srcObject=null; }catch(e){}
-  mpCamera=null; mpPose=null; curLandmarks=null; smLm=null;
+  try{ const v=$('camVideo'); if(v){ v.srcObject=null; v.classList.remove('mirror'); } const l=$('liveCanvas'); if(l) l.classList.remove('mirror'); }catch(e){}
+  mpCamera=null; mpPose=null; curLandmarks=null; smLm=null; pushupTracking=null;
 }
 let smLm=null, lastGoodT=0;
 const HOLD_MS=800;
@@ -1519,20 +2550,31 @@ function onPoseResults(results){
     curLandmarks = null; smLm = null;
   }
   const liveCanvas = $('liveCanvas');
-  drawLiveSkeleton(liveCanvas.getContext('2d'), liveCanvas.width, liveCanvas.height, curLandmarks);
-  if(wDetector instanceof SitupDetector && workout && (!rawLm || rawLm.filter(p=>p.visibility>0.25).length<3)){ wDetector.pause(nowT,'המעקב אבד לרגע. הספירה מושהית'); $('workoutMsg').textContent=wDetector.msg; return; }
-  if(!curLandmarks || !workout) return;
+  // Push-ups: draw the freshest usable pose so the overlay keeps up with movement; the
+  // smoothed copy only fills brief tracking losses (MediaPipe's own smoothing still
+  // applies, so this is not unfiltered jitter). Sit-ups and standing exercises keep the
+  // smoothed overlay they shipped with. Detector inputs are unchanged either way.
+  const drawLm=(wDetector instanceof PushupDetector && rawLm && rawLm.filter(p=>p.visibility>0.25).length>=3) ? rawLm : curLandmarks;
+  drawLiveSkeleton(liveCanvas.getContext('2d'), liveCanvas.width, liveCanvas.height, drawLm);
+  if(wDetector instanceof PushupDetector && (!pushupTracking || pushupTracking.phase!=='active')){
+    wDetector.msg=!pushupTracking || pushupTracking.phase==='baseline'?'בודק את מהירות המעקב בטלפון. המתינו לפני תחילת האימון':'בודק מעקב מדויק יותר בטלפון. המתינו לפני תחילת האימון';
+    wDetector.dbg={state:'בדיקת מנוע',calibrated:false};
+    $('workoutMsg').textContent=wDetector.msg; renderPushupDebug(wDetector); return;
+  }
+  if(isFloorDet(wDetector) && workout && (!rawLm || rawLm.filter(p=>p.visibility>0.25).length<3)){ wDetector.pause(nowT,'המעקב אבד לרגע. הספירה מושהית'); $('workoutMsg').textContent=wDetector.msg; return; }
+  if(!curLandmarks || !workout || cameraReframing) return;
   const livePts = curLandmarks.filter(p=>p.visibility>0.2).length;
   if(livePts<3) return;
   const now = performance.now();
   if(inMaxChallenge){
-    handleChallengeFrame(wDetector instanceof SitupDetector ? rawLm : curLandmarks, now, wDetector instanceof SitupDetector ? {worldLandmarks:results.poseWorldLandmarks} : {});
+    handleChallengeFrame(isFloorDet(wDetector) ? rawLm : curLandmarks, now, isFloorDet(wDetector) ? {worldLandmarks:results.poseWorldLandmarks} : {});
     return;
   }
   if(!wDetector) return;
-  const counted = wDetector.update(wDetector instanceof SitupDetector ? rawLm : curLandmarks, now, wDetector instanceof SitupDetector ? {worldLandmarks:results.poseWorldLandmarks} : {});
+  const counted = wDetector.update(isFloorDet(wDetector) ? rawLm : curLandmarks, now, isFloorDet(wDetector) ? {worldLandmarks:results.poseWorldLandmarks} : {});
   $('workoutMsg').textContent = wDetector.msg || '';
   if(wDetector instanceof SitupDetector) renderSitupDebug(wDetector);
+  else if(wDetector instanceof PushupDetector) renderPushupDebug(wDetector);
   if(counted) onRepCounted();
 }
 
@@ -1677,6 +2719,7 @@ function startMaxChallenge(){
   $('curExName').textContent = '⚔️ אתגר מקסימום: ' + EX[CHALLENGE_SEQ[0]].name;
   $('exHowto').innerHTML = `<b>${EX[CHALLENGE_SEQ[0]].name}:</b> ${EX[CHALLENGE_SEQ[0]].howto||''}`;
   $('repTarget').textContent = '∞';
+  $('wActive').querySelector('[data-t="reps"]').textContent = tr(CUR_USER.lang,'reps');
   $('repNum').textContent = 0;
   $('setDots').innerHTML = '';
   wDetector = makeDetector(CHALLENGE_SEQ[0]);
@@ -1727,7 +2770,8 @@ function renderProfile(){
   $('achvGrid').innerHTML = achv.map(a=>`<div class="achv ${a.on?'on':''}">${a.ic}<span class="an">${a.min}</span></div>`).join('');
 }
 function shareWhatsApp(){
-  const text = `💪 אני בשלב ${CUR_USER.stage}/1000 ב-FitQuest! סה"כ ${CUR_USER.stats.totalReps} חזרות. בואו להתחרות!\n${APP_URL}`;
+  const text = `💪 אני בשלב ${CUR_USER.stage}/1000 ב-FitQuest! סה"כ ${CUR_USER.stats.totalReps} חזרות. בואו להתחרות!\
+${APP_URL}`;
   window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
 }
 
@@ -1808,7 +2852,8 @@ function shareGroup(){
   const g = gdb.groups[CUR_USER.groupId];
   if(!g) return;
   const link = APP_URL + '?join=' + g.code;
-  const text = `${g.emoji} הצטרפו לקבוצה "${g.name}" שלי ב-FitQuest!\n${link}`;
+  const text = `${g.emoji} הצטרפו לקבוצה "${g.name}" שלי ב-FitQuest!\
+${link}`;
   window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
 }
 
@@ -1848,13 +2893,25 @@ function renameUser(oldKey, newName){
 }
 
 /* ---------- tabs / nav ---------- */
-function switchTab(tab){
+function switchTab(tab, testExercise=null){
+  if(workout?.test) closeExerciseTest(false,tab==='tabTest');
+  else if(tab==='tabTest' && !$('wActive').classList.contains('hidden')){
+    // Leaving an active workout for the picker must not leave its camera or loop running.
+    if(inMaxChallenge) endMaxChallenge(); else stopWorkoutEarly();
+  }
   curTab = tab;
   document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
   $(tab).classList.remove('hidden');
-  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===(testExercise?'tabTest':tab)));
   if(tab==='tabHome') renderHome();
-  if(tab==='tabWorkout') renderWorkoutIdle();
+  if(tab==='tabWorkout'){
+    if(testExercise){
+      workout={sets:1,exercises:[{id:testExercise,reps:TEST_GOAL}],test:true};
+      $('workoutMsg').textContent='';
+      startWorkoutSession();
+    }else renderWorkoutIdle();
+  }
+  if(tab==='tabTest') renderExerciseTests();
   if(tab==='tabBoard') renderBoard();
   if(tab==='tabProfile') renderProfile();
   if(tab==='tabGroup') renderGroup();
