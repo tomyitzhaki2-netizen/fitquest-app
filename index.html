@@ -87,6 +87,8 @@ input,select{font-family:inherit; outline:none;}
 .test-ex:active{background:var(--bg4);}
 .test-ex-goal{color:var(--g);font-size:12px;white-space:nowrap;}
 .test-result{color:var(--g);font-size:13px;margin:0 0 10px;line-height:1.4;}
+.wide-review{margin:0 0 12px;border-inline-start:3px solid var(--g);overflow-wrap:anywhere;}
+.wide-review p{font-size:13px;line-height:1.45;margin:6px 0 0;}
 
 /* workout */
 .canvas-wrap{display:flex; gap:4px; margin-bottom:4px;}
@@ -339,6 +341,7 @@ body.side90 #btnFlipScreen{outline:2px solid var(--g);}
     <div class="page hidden" id="tabWorkout">
       <div class="topbar"><div class="brand" data-t="navWorkout">אימון</div><div></div></div>
       <div id="wIdle">
+        <div class="card wide-review hidden" id="wideWorkoutReview" role="status" dir="rtl" lang="he"></div>
         <div class="card">
           <h3><span data-t="todayWorkout">האימון של שלב</span> <span id="wStageNum">1</span></h3>
           <div class="ex-list" id="wExList"></div>
@@ -385,6 +388,7 @@ body.side90 #btnFlipScreen{outline:2px solid var(--g);}
       <div class="topbar"><div class="brand" data-t="navTest">בדיקה</div><div></div></div>
       <p class="test-note" data-t="testIntro">בחרו תרגיל. אפשר לעצור מתי שרוצים. בדיקה לא משנה את ההתקדמות.</p>
       <p class="test-result hidden" id="testResult" role="status"></p>
+      <div class="card wide-review hidden" id="wideTestReview" role="status" dir="rtl" lang="he"></div>
       <div class="test-list" id="testExList"></div>
     </div>
 
@@ -1057,18 +1061,51 @@ function widePushupResult(samples){
   const status=!inRange?'outside':(angles.length===1&&!best.sideCue)?'unknown':'wide';
   return {status,angle};
 }
+// Observations only. Kept for the current detector through camera/calibration resets.
+// No video, landmarks, or debug history is stored or sent.
+const wideObservations=new WeakMap();
+function wideObservation(d){
+  let q=wideObservations.get(d);
+  if(!q){ q={rank:0,start:'לא התקבלו נתוני מעקב מהמצלמה',failure:'',opened:false,cameraIssue:false}; wideObservations.set(d,q); }
+  return q;
+}
+function noteWideStart(d,rank,text){
+  const q=wideObservation(d);
+  // Keep the most useful startup observation, not the generic loss of tracking
+  // when the person stands up and walks back to the phone to stop.
+  if(rank>=q.rank && !q.opened){ q.rank=rank; q.start=text; }
+}
+function wideReviewText(d,units){
+  const q=wideObservation(d);
+  if(q.failure) return 'הסיבה האחרונה שחזרה לא נספרה: '+q.failure;
+  if(d.rep) return 'האימון נעצר לפני שהחזרה הנוכחית הושלמה.';
+  if(units>0) return 'לא נרשמה חזרה שנדחתה בסט הזה.';
+  if(q.cameraIssue) return 'לא נפתחה חזרה: המצלמה או מעקב הגוף לא היו זמינים. אם זה חוזר, בדקו את ההודעה ליד המצלמה.';
+  return 'לא נפתחה חזרה. מה שהמעקב זיהה: '+q.start;
+}
+function renderWideReview(id,text){
+  const card=document.getElementById(id);
+  card.replaceChildren();
+  card.classList.toggle('hidden',!text);
+  if(!text) return;
+  const title=document.createElement('strong');
+  title.textContent='אבחון שכיבות רחבות';
+  const p=document.createElement('p'); p.textContent=text;
+  card.append(title,p);
+}
 class PushupDetector extends BaseDetector{
   constructor(opts={}){ super(); const {wide=false,...rules}=opts; this.rules=Object.assign({},PUSHUP_RULES,rules); this.wide=wide; this.reset(); }
-  reset(){ super.reset(); this.ref=null; this.calibrating=false; this.state='top'; this.hist=[]; this.topSince=null; this.bStats=[]; this.topWin=[]; this.rep=null; this.suspendedSince=null; this.holdUntil=0; this.motionSince=null; this.dbg={state:'ממתין'}; this.lastReject='-'; this.legBad=[null,null]; this.legMissingSince=null; this.kneeLow=[null,null]; this.legMode='both'; this.stillTrail=[]; this.lastTopAt=0; this.orientBadSince=null; this.orientOK=false; this.topWin=[]; this.gapHist=[]; this.avgDt=null; this.lastUpdAt=null; this.primaryLeg=null; this.imageFloor=null; this.partialFrames=0; this.sm=null; this.smW=null; this.legFold=[null,null]; }
+  reset(){ if(this.wide && this.rep) wideObservation(this).failure='כיול תנוחת ההתחלה התאפס באמצע החזרה'; super.reset(); this.ref=null; this.calibrating=false; this.state='top'; this.hist=[]; this.topSince=null; this.bStats=[]; this.topWin=[]; this.rep=null; this.suspendedSince=null; this.holdUntil=0; this.motionSince=null; this.dbg={state:'ממתין'}; this.lastReject='-'; this.legBad=[null,null]; this.legMissingSince=null; this.kneeLow=[null,null]; this.legMode='both'; this.stillTrail=[]; this.lastTopAt=0; this.orientBadSince=null; this.orientOK=false; this.topWin=[]; this.gapHist=[]; this.avgDt=null; this.lastUpdAt=null; this.primaryLeg=null; this.imageFloor=null; this.partialFrames=0; this.sm=null; this.smW=null; this.legFold=[null,null]; }
   beginCalibration(){ this.reset(); this.calibrating=true; this.msg='החזיקו תנוחת סמיכה עליונה עם ידיים ישרות לרגע. האפליקציה לומדת לבד את תנוחת ההתחלה.'; }
   pause(now,reason){
     if(this.suspendedSince==null) this.suspendedSince=now;
+    if(this.wide) noteWideStart(this,reason==='המעקב אבד לרגע. הספירה מושהית'?2:3,reason);
     // v27: incomplete tracking cannot accumulate a supposedly steady first start.
     if(!this.ref){ this.topWin=[]; this.bStats=[]; this.topSince=null; }
     if(this.rep && now-this.suspendedSince>800) this.rep.gap=true;
     // v25: losing the body for a while disarms counting; the plank start must be shown again.
     if(now-this.suspendedSince>this.rules.lostRearmMs){
-      if(this.state==='rep'){ this.state='top'; this.rep=null; this.kneeLow=[null,null]; }
+      if(this.state==='rep'){ if(this.wide) wideObservation(this).failure=reason+' (באמצע החזרה)'; this.state='top'; this.rep=null; this.kneeLow=[null,null]; }
       this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0;
       this.msg='הספירה כבויה. כדי להתחיל: תנוחת סמיכה עליונה, גוף אופקי וידיים ישרות';
       return false;
@@ -1199,7 +1236,7 @@ class PushupDetector extends BaseDetector{
     if(!orientOK){
       if(this.state==='rep'){
         if(this.orientBadSince==null) this.orientBadSince=now;
-        if(now-this.orientBadSince>=R.orientAbortMs){ this.state='top'; this.rep=null; this.kneeLow=[null,null]; this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0; this.orientBadSince=null; this.msg='הספירה כבויה. כדי להתחיל: תנוחת סמיכה עליונה, גוף אופקי וידיים ישרות';
+        if(now-this.orientBadSince>=R.orientAbortMs){ if(this.wide) wideObservation(this).failure='המעקב איבד את תנוחת הסמיכה באמצע החזרה'; this.state='top'; this.rep=null; this.kneeLow=[null,null]; this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0; this.orientBadSince=null; this.msg='הספירה כבויה. כדי להתחיל: תנוחת סמיכה עליונה, גוף אופקי וידיים ישרות';
           this.dbg={state:'לא בתנוחה',calibrated:false,tilt:Math.round(tilt),kneeGapPct:Math.round(kneeGap/len*100)};
           return false; }
         // v30: a brief orientation loss mid-rep (tracking burst) no longer blanks the
@@ -1208,6 +1245,7 @@ class PushupDetector extends BaseDetector{
       } else {
         this.dbg={state:'לא בתנוחה',calibrated:!!this.ref,tilt:Math.round(tilt),kneeGapPct:Math.round(kneeGap/len*100)};
         this.ref=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.lastTopAt=0; this.kneeLow=[null,null];
+        if(this.wide) noteWideStart(this,2,'לא זוהתה תנוחת סמיכה אופקית מהצד');
         this.msg='הספירה כבויה - לא בתנוחת התחלה. עברו לתנוחת סמיכה עליונה: גוף אופקי, ידיים ישרות';
         return false;
       }
@@ -1417,10 +1455,23 @@ class PushupDetector extends BaseDetector{
       // whose core has dropped out of frame must not open a rep on stale data.
       // Knees stay out of this gate: hidden knees remain unknown, never required.
       const coreRaw=vis(rawLm,11)>=0.5&&vis(rawLm,12)>=0.5 && (vis(rawLm,13)>=0.5||vis(rawLm,14)>=0.5) && (vis(rawLm,23)>=0.5||vis(rawLm,24)>=0.5); // one hip suffices: the far hip is legitimately hidden in a side view
+      if(this.wide){
+        if(this.ref && (elbow<=R.elbowTop-12 || rawElb<=R.elbowTop-6) && !coreRaw){
+          noteWideStart(this,7,'בעת הירידה המעקב לא ראה מספיק טוב את הכתפיים, המרפק או האגן');
+        }else if(this.ref && (elbow<=R.elbowTop-12 || rawElb<=R.elbowTop-6) && now-this.lastTopAt>R.startFreshMs){
+          noteWideStart(this,7,'בעת הירידה לא זוהתה רגע לפני כן תנוחת התחלה תקינה');
+        }else if(this.ref && topPose){
+          noteWideStart(this,6,'נראתה תנוחת התחלה, אבל לא זוהתה ירידה שפתחה חזרה');
+        }else if(topPose){
+          noteWideStart(this,5,'תנוחת ההתחלה נראתה, אבל כיול יציב לא הושלם');
+        }else{
+          noteWideStart(this,4,startBlocks.join(' · '));
+        }
+      }
       if(this.ref && coreRaw && now-this.lastTopAt<=R.startFreshMs && (elbow<=R.elbowTop-12 || rawElb<=R.elbowTop-6)){
         this.state='rep';
         this.rep={t0:now,peak:0,minElbow:180,rawMinElbow:180,dropMax:0,bottomMs:0,lastT:now,frames:0,straightBad:0,straightMeas:0,feetBad:0,abdBad:0,abdMeas:0,phoneMoved:false,gap:false,tooLong:false,legFault,legsUnverified:false,kneeRest:false,minHip:999,minKnee:999};
-        if(this.wide) this.rep.wideSamples=[];
+        if(this.wide){ this.rep.wideSamples=[]; wideObservation(this).opened=true; }
         this.msg='רדו עד שהחזה כמעט נוגע ברצפה';
       }
       return false;
@@ -1461,7 +1512,7 @@ class PushupDetector extends BaseDetector{
         this.dbg.abd=Math.round(sample.angle)+'° | רחב 82°–92°'+(sample.sideCue?' | זרוע מקוצרת מהצד':'');
       }
     }
-    if(now-r.t0>R.maxRepMs){ this.state='top'; this.rep=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.kneeLow=[null,null]; this.msg='חזרה ארוכה מדי. חזרו לתנוחת ההתחלה והתחילו חזרה חדשה'; return false; }
+    if(now-r.t0>R.maxRepMs){ if(this.wide) wideObservation(this).failure='משך החזרה היה ארוך מדי'; this.state='top'; this.rep=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.kneeLow=[null,null]; this.msg='חזרה ארוכה מדי. חזרו לתנוחת ההתחלה והתחילו חזרה חדשה'; return false; }
     if(elbow>=R.elbowTop){
       const fr=Math.max(1,r.frames);
       let why='';
@@ -1492,6 +1543,7 @@ class PushupDetector extends BaseDetector{
       // can count again - so the shared 550ms between-reps debounce the other
       // exercises use is not needed here and would silently drop full fast reps.
       const ok=!why;
+      if(this.wide && !ok) wideObservation(this).failure=why;
       this.lastReject=ok?'נספר (עומק '+Math.round(Math.max(r.peak,180-r.rawMinElbow))+'°)':('לא נספר: '+why);
       this.msg=ok?'חזרה נספרה!':(r.kneeRest||pushupLyingFlat(r,R)?'לא נספר: זוהתה ברך או גוף על הרצפה':'לא נספר: '+why);
       this.state='top'; this.rep=null; this.topSince=null; this.bStats=[]; this.topWin=[]; this.kneeLow=[null,null]; this.holdUntil=now+R.holdMs; this.lastTopAt=now;
@@ -1508,7 +1560,7 @@ function renderPushupDebug(d){
   const o=document.getElementById('situpDebug'); if(!o||o.hidden) return;
   const g=d.dbg||{}, f=v=>v===undefined?'-':(v?'OK':'FAIL');
   const q=pushupTracking, fps=q&&q.frameGaps.length?Math.round(1000/q.median(q.frameGaps)):null;
-  o.textContent=[(d.wide?'v33 wide':'v31 angle3d+flip')+' | '+(q?(q.model===2?'heavy':'standard')+' '+q.phase:'standard')+' | fps '+(fps??'-'),
+  o.textContent=[(d.wide?'v34 wide':'v31 angle3d+flip')+' | '+(q?(q.model===2?'heavy':'standard')+' '+q.phase:'standard')+' | fps '+(fps??'-'),
    'calibrated '+(g.calibrated?'yes':'no')+' | leg '+(g.primaryLeg??'-')+' | '+(g.legMode??'-'),
    'start checks: '+(g.startBlocks??g.state??'-'),
    'knee cm L/R '+(g.kneeH??'-')+' | contact '+(g.kneeRest?'YES':'no')+' | hidden = UNKNOWN',
@@ -1827,14 +1879,15 @@ function configureSitupControls(){
   controls.hidden=!floor;
   if(floor){
     const sit=wDetector instanceof SitupDetector;
+    const wide=wDetector instanceof PushupDetector && wDetector.wide;
     document.getElementById('btnSitupCalibrate').textContent=sit?'איפוס מיקום הרצפה':'איפוס תנוחת ההתחלה';
     document.getElementById('floorCamHelp').textContent=sit
       ?'צילום מהצד, טלפון יציב. עקבים גלויים, אצבעות יכולות לעלות מעט. סיבוב הטלפון מאפס את מיקום הרצפה. הודעת חיישן מתייחסת לטלפון; שינוי מיקום האגן נבדק רק בחזרה לשכיבה, ולא בזמן העלייה. מגע ברצפה וזוויות הם הערכה חזותית בלבד. אין למשוך בצוואר.'
-      :'צילום מהצד, טלפון יציב וכל הגוף בפריים. בהתחלה צריך לראות רגל ישרה אחת. אין חובה ששתי הברכיים יישארו גלויות. ברך מוסתרת אינה נבדקת בוודאות. אפשר להציב את הטלפון הפוך פיזית כדי שהעדשה תהיה קרובה יותר לרצפה; אחרי ההצבה התחילו כיול מחדש. רק קצות האצבעות על הרצפה. שימו לב: המצלמה לא יכולה לבדוק שכפות הידיים פתוחות ושטוחות - זה עליכם. הגוף בקו ישר מהעקבים לכתפיים, החזה כמעט נוגע ברצפה ועולים מיד, מרפקים 30°-60° מהגוף (במבט מלמעלה). סיבוב הטלפון מאפס את הכיול. זוויות ומגע ברצפה הם הערכה חזותית בלבד.';
+      :'צילום מהצד, טלפון יציב וכל הגוף בפריים. בהתחלה צריך לראות רגל ישרה אחת. אין חובה ששתי הברכיים יישארו גלויות. ברך מוסתרת אינה נבדקת בוודאות. אפשר להציב את הטלפון הפוך פיזית כדי שהעדשה תהיה קרובה יותר לרצפה; אחרי ההצבה התחילו כיול מחדש. רק קצות האצבעות על הרצפה. שימו לב: המצלמה לא יכולה לבדוק שכפות הידיים פתוחות ושטוחות - זה עליכם. הגוף בקו ישר מהעקבים לכתפיים, החזה כמעט נוגע ברצפה ועולים מיד'+(wide?'. בשכיבות רחבות: בתחתית, הזווית בין הזרוע העליונה לגוף צריכה להיות בין 82 ל-92 מעלות במבט מלמעלה. זו לא הזווית בתוך המרפק. צלמו מהצד ושמרו כתף, מרפק ואגן בתמונה.':', מרפקים 30°-60° מהגוף (במבט מלמעלה).')+' סיבוב הטלפון מאפס את הכיול. זוויות ומגע ברצפה הם הערכה חזותית בלבד.';
     // v22: phone-placement instructions shown next to the camera for push-ups (Tom,
     // 2026-11-12), so anyone setting up the phone sees where to put it. Sit-ups: hidden.
     const floorTip=document.getElementById('floorCamTip');
-    if(floorTip){ floorTip.hidden=sit; if(!sit) floorTip.textContent='v31 · צילום מהצד, עדשה נמוכה וכל הגוף בפריים. אפשר להפוך את הטלפון פיזית כדי להנמיך את העדשה - המסך מסתובב לבד. לתצוגה על הצד השתמשו בכפתור 🔄. אין צורך לראות שתי ברכיים כל הזמן; ברך מוסתרת לא נבדקת בוודאות.'; }
+    if(floorTip){ floorTip.hidden=sit; if(!sit) floorTip.textContent=(wide?'v34 Wide':'v31')+' · צילום מהצד, עדשה נמוכה וכל הגוף בפריים. אפשר להפוך את הטלפון פיזית כדי להנמיך את העדשה - המסך מסתובב לבד. לתצוגה על הצד השתמשו בכפתור 🔄. אין צורך לראות שתי ברכיים כל הזמן; ברך מוסתרת לא נבדקת בוודאות.'; }
   }
   const debugKind=document.getElementById('situpDebug'); if(debugKind){debugKind.dataset.pushup=String(wDetector instanceof PushupDetector);const owner=wDetector instanceof PushupDetector?document.getElementById('camVideo').parentElement:document.getElementById('fitViewport');if(debugKind.parentElement!==owner)owner.appendChild(debugKind);}
   const dov=document.getElementById('situpDebug'); if(dov && controls.hidden) dov.textContent='';
@@ -2144,9 +2197,13 @@ function renderExerciseTests(){
     const {id,units,completed}=lastTestResult;
     result.textContent=`${tr(lang,completed?'testComplete':'testStopped')}: ${EX[id].name} (${units}/${TEST_GOAL} ${label(id)})`;
   }
+  renderWideReview('wideTestReview',lastTestResult?.wideReview);
 }
 function closeExerciseTest(completed, reportResult){
-  if(reportResult) lastTestResult={id:workout.exercises[0].id,units:wReps,completed};
+  if(reportResult){
+    lastTestResult={id:workout.exercises[0].id,units:wReps,completed};
+    if(wDetector instanceof PushupDetector && wDetector.wide) lastTestResult.wideReview=wideReviewText(wDetector,wReps);
+  }
   stopCamera();
   if(wStopDemo){ wStopDemo(); wStopDemo=null; }
   workout=null; wDetector=null;
@@ -2155,7 +2212,8 @@ function closeExerciseTest(completed, reportResult){
   document.body.classList.remove('situp-active');
   const debug=$('situpDebug'); if(debug) debug.hidden=true;
 }
-function renderWorkoutIdle(){
+function renderWorkoutIdle(wideReview){
+  renderWideReview('wideWorkoutReview',wideReview);
   document.body.classList.remove("situp-active");
   const debug=document.getElementById("situpDebug"); if(debug) debug.hidden=true;
   $('wActive').classList.add('hidden');
@@ -2264,14 +2322,16 @@ function finishWorkout(){
 }
 function stopWorkoutEarly(){
   if(workout?.test){ closeExerciseTest(false,true); switchTab('tabTest'); return; }
+  const wideReview=wDetector instanceof PushupDetector && wDetector.wide ? wideReviewText(wDetector,wReps) : '';
   stopCamera();
   if(wStopDemo){ wStopDemo(); wStopDemo=null; }
   overrideStage = null;
-  renderWorkoutIdle();
+  renderWorkoutIdle(wideReview);
 }
 
 /* ---------- camera / mediapipe ---------- */
 function camMsg(html, retry){
+  if(wDetector instanceof PushupDetector && wDetector.wide) wideObservation(wDetector).cameraIssue=true;
   const m=$('workoutMsg');
   m.innerHTML=html + (retry?'<br><button id="btnCamRetry" class="big-btn" style="margin-top:6px;padding:8px 14px;font-size:14px">📷 נסו שוב / אפשרו מצלמה</button>':'');
   const b=$('btnCamRetry');
@@ -2540,6 +2600,7 @@ function smoothLm(raw, now){
   return smLm;
 }
 function onPoseResults(results){
+  if(wDetector instanceof PushupDetector && wDetector.wide) wideObservation(wDetector).cameraIssue=false;
   const nowT = performance.now();
   const rawLm = results.poseLandmarks || null;
   if(rawLm && rawLm.filter(p=>p.visibility>0.25).length>=3){
@@ -2558,6 +2619,7 @@ function onPoseResults(results){
   drawLiveSkeleton(liveCanvas.getContext('2d'), liveCanvas.width, liveCanvas.height, drawLm);
   if(wDetector instanceof PushupDetector && (!pushupTracking || pushupTracking.phase!=='active')){
     wDetector.msg=!pushupTracking || pushupTracking.phase==='baseline'?'בודק את מהירות המעקב בטלפון. המתינו לפני תחילת האימון':'בודק מעקב מדויק יותר בטלפון. המתינו לפני תחילת האימון';
+    if(wDetector.wide) noteWideStart(wDetector,1,'בדיקת מנוע מעקב הגוף עוד לא הושלמה');
     wDetector.dbg={state:'בדיקת מנוע',calibrated:false};
     $('workoutMsg').textContent=wDetector.msg; renderPushupDebug(wDetector); return;
   }
